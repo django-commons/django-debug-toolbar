@@ -27,7 +27,7 @@ def history_sidebar(
             # RESULTS_CACHE_SIZE
             return JsonResponse(context)
         for panel in toolbar.panels:
-            panel_context = {"panel": panel}
+            panel_context = {"panel": panel, "toolbar": toolbar}
             context[panel.panel_id] = {}
 
             context[panel.panel_id]["button"] = render_to_string(
@@ -61,6 +61,7 @@ def history_refresh(
                     "content": render_to_string(
                         "debug_toolbar/panels/history_tr.html",
                         {
+                            "current_request_id": None,
                             "request_id": request_id,
                             "history_context": {
                                 "history_stats": toolbar.store.panel(
