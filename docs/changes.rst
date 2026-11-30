@@ -59,6 +59,8 @@ Pending
   ``CacheStore`` with a database cache backend. The toolbar no longer
   detects its queries by table name, so queries a project makes on the
   toolbar's models are shown in the SQL panel.
+* Refactored the toolbar stylesheet to use CSS nesting and added a
+  ``cssupgrade`` pre-commit hook to keep it current.
 
 8.0.0 (2026-09-02)
 ------------------
