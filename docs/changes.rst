@@ -11,6 +11,11 @@ Pending
   reducing the number of queries generated when using ``DatabaseStore``.
 * Added the Tasks panel to the documented default value of
   ``DEBUG_TOOLBAR_PANELS``.
+* Fixed the Cache panel raising ``TypeError`` when ``cache.get_many()`` is
+  called with a generator or another iterator of keys. The misses of such
+  a call aren't counted, since the call consumes the keys.
+* Refactored the toolbar stylesheet to use CSS nesting and added a
+  ``cssupgrade`` pre-commit hook to keep it current.
 
 9.0.0 (2026-11-23)
 ------------------
@@ -71,9 +76,6 @@ Pending
   ``CacheStore`` with a database cache backend. The toolbar no longer
   detects its queries by table name, so queries a project makes on the
   toolbar's models are shown in the SQL panel.
-* Fixed the Cache panel raising ``TypeError`` when ``cache.get_many()`` is
-  called with a generator or another iterator of keys. The misses of such
-  a call aren't counted, since the call consumes the keys.
 
 8.0.0 (2026-09-02)
 ------------------
