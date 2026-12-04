@@ -18,9 +18,9 @@ from sqlparse.exceptions import SQLParseError
 
 import debug_toolbar.panels.sql.tracking as sql_tracking
 from debug_toolbar.models import HistoryEntry
-from debug_toolbar.panels.sql import SQLPanel
+from debug_toolbar.panels.sql import SQLPanel, utils as sql_utils
 from debug_toolbar.panels.sql.forms import SQLSelectForm
-from debug_toolbar.panels.sql.utils import parse_sql
+from debug_toolbar.panels.sql.utils import get_filter_stack, parse_sql
 from debug_toolbar.recording import suppress_sql_recording
 from debug_toolbar.store import DatabaseStore
 
@@ -1014,29 +1014,57 @@ class SQLPanelTestCase(BaseTestCase):
     @override_settings(DEBUG_TOOLBAR_CONFIG={"PRETTIFY_SQL": True})
     def test_sql_parse_error_graceful_degradation(self):
         """
-        Test that SQLParseError is handled gracefully by disabling grouping.
+        Test that SQLParseError is handled gracefully by retrying without
+        grouping, on a fresh stack: the shared cached stack keeps grouping
+        enabled, so later queries are still formatted with grouping.
         """
         parse_sql.cache_clear()
-
-        def run_side_effect(sql):
-            if mock_stack.run.call_count == 1:
-                raise SQLParseError("Token limit exceeded")
-            return [sql]
-
-        with patch("debug_toolbar.panels.sql.utils.get_filter_stack") as mock_get_stack:
-            mock_stack = mock_get_stack.return_value
-            mock_stack.run.side_effect = run_side_effect
-            mock_stack._grouping = True
-
-            result = parse_sql("SELECT * FROM test")
-
-            # Should have been called twice (once for error, once for retry)
-            self.assertEqual(mock_stack.run.call_count, 2)
-            # On retry, _grouping should be set to False
-            self.assertFalse(mock_stack._grouping)
+        get_filter_stack.cache_clear()
+        try:
+            nested = "SELECT * FROM t WHERE x = " + "(" * 150 + "1" + ")" * 150
+            result = parse_sql(nested)
             self.assertIn("SELECT", result)
 
+            # The shared cached stack must not have been mutated.
+            self.assertTrue(get_filter_stack(simplify=False)._grouping)
+
+            # A later query is still formatted with grouping.
+            sql = "SELECT a, b FROM t WHERE x IN (1, 2, 3)"
+            parse_sql.cache_clear()
+            reference = "".join(
+                sql_utils._build_filter_stack(simplify=False, grouping=True).run(sql)
+            )
+            self.assertEqual(parse_sql(sql), reference)
+        finally:
+            parse_sql.cache_clear()
+            get_filter_stack.cache_clear()
+
+    @override_settings(DEBUG_TOOLBAR_CONFIG={"PRETTIFY_SQL": True})
+    def test_sql_parse_error_falls_back_to_raw_sql(self):
+        """
+        Test that a query which still fails without grouping is shown
+        unformatted (HTML-escaped) instead of crashing the panel.
+        """
         parse_sql.cache_clear()
+        try:
+            sql = "SELECT * FROM t WHERE x < 1"
+            with patch(
+                "debug_toolbar.panels.sql.utils.get_filter_stack"
+            ) as mock_get_stack:
+                mock_get_stack.return_value.run.side_effect = SQLParseError(
+                    "Token limit exceeded"
+                )
+                with patch(
+                    "debug_toolbar.panels.sql.utils._build_filter_stack",
+                    create=True,
+                ) as mock_build_stack:
+                    mock_build_stack.return_value.run.side_effect = SQLParseError(
+                        "Token limit exceeded"
+                    )
+                    result = parse_sql(sql)
+            self.assertEqual(result, "SELECT * FROM t WHERE x &lt; 1")
+        finally:
+            parse_sql.cache_clear()
 
 
 class SQLPanelMultiDBTestCase(BaseMultiDBTestCase):
