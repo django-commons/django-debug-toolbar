@@ -3,6 +3,10 @@ Change log
 
 Pending
 
+* Fixed the SQL panel losing grouping-based formatting for all later queries
+  after a query that exceeds sqlparse's limits. The fallback now retries on
+  a fresh filter stack instead of mutating the shared cached one, and shows
+  the raw SQL when formatting still fails, instead of crashing the panel.
 * Added bottom padding to main panel so the last items on the page (usually
   table rows) are not stuck to the bottom of the screen while scrolling.
 * Clarified in the contributing documentation that developer tooling may
