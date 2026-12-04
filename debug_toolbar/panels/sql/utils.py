@@ -106,20 +106,23 @@ def parse_sql(sql, *, simplify=False):
         return "".join(stack.run(sql))
     except SQLParseError:
         # The query either exceeds the number of tokens or depth of tokens.
-        # Recreate the FilterStack and explicitly disable the grouping to avoid
-        # those errors.
-        stack = get_filter_stack(simplify=simplify)
-        stack._grouping = False
-        return "".join(stack.run(sql))
+        # Retry without grouping, on a fresh stack: mutating the shared
+        # cached stack would disable grouping for every later query.
+        try:
+            stack = _build_filter_stack(simplify=simplify, grouping=False)
+            return "".join(stack.run(sql))
+        except SQLParseError:
+            # If formatting still fails, show the raw SQL escaped for HTML
+            # instead of crashing the panel.
+            return escape(sql, quote=False)
 
 
-@cache
-def get_filter_stack(*, simplify):
+def _build_filter_stack(*, simplify, grouping):
     stack = sqlparse.engine.FilterStack()
     if simplify:
         stack.preprocess.append(ElideSelectListsFilter())
     else:
-        if dt_settings.get_config()["PRETTIFY_SQL"]:
+        if grouping and dt_settings.get_config()["PRETTIFY_SQL"]:
             stack.enable_grouping()
         stack.stmtprocess.append(
             sqlparse.filters.AlignedIndentFilter(char="&nbsp;", n="<br/>")
@@ -127,6 +130,11 @@ def get_filter_stack(*, simplify):
     stack.stmtprocess.append(BoldKeywordFilter())
     stack.postprocess.append(EscapedStringSerializer())  # Statement -> str
     return stack
+
+
+@cache
+def get_filter_stack(*, simplify):
+    return _build_filter_stack(simplify=simplify, grouping=True)
 
 
 @receiver(setting_changed)
