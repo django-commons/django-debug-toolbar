@@ -103,6 +103,16 @@ class BaseStore:
         raise NotImplementedError
 
     @classmethod
+    def save_panels(cls, request_id: str, panels: dict[str, Any]):
+        """
+        Save the data of several panels for the given request_id.
+
+        Stores can override this to write all the panels at once.
+        """
+        for panel_id, data in panels.items():
+            cls.save_panel(request_id, panel_id, data)
+
+    @classmethod
     def panel(cls, request_id: str, panel_id: str) -> Any:
         """Fetch the panel data for the given request_id"""
         raise NotImplementedError
@@ -234,10 +244,17 @@ class DatabaseStore(BaseStore):
     @suppress_sql_recording()
     def save_panel(cls, request_id: str, panel_id: str, data: Any = None):
         """Save the panel data for the given request_id"""
+        cls.save_panels(request_id, {panel_id: data})
+
+    @classmethod
+    @suppress_sql_recording()
+    def save_panels(cls, request_id: str, panels: dict[str, Any]):
+        """Save the data of several panels for the given request_id at once"""
         with transaction.atomic():
             obj, _ = HistoryEntry.objects.get_or_create(request_id=request_id)
             store_data = obj.data
-            store_data[panel_id] = serialize(data)
+            for panel_id, data in panels.items():
+                store_data[panel_id] = serialize(data)
             obj.data = store_data
             obj.save()
 
@@ -383,11 +400,17 @@ class CacheStore(BaseStore):
     @classmethod
     def save_panel(cls, request_id: str, panel_id: str, data: Any = None):
         """Save the panel data for the given request_id."""
+        cls.save_panels(request_id, {panel_id: data})
+
+    @classmethod
+    def save_panels(cls, request_id: str, panels: dict[str, Any]):
+        """Save the data of several panels for the given request_id at once."""
         cls.set(request_id)
         cache = cls._get_cache()
         request_key = cls._request_key(request_id)
         request_data = cache.get(request_key, {})
-        request_data[panel_id] = serialize(data)
+        for panel_id, data in panels.items():
+            request_data[panel_id] = serialize(data)
         cache.set(request_key, request_data, None)
 
     @classmethod

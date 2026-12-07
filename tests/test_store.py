@@ -93,7 +93,7 @@ class BaseStoreTestCase(TestCase):
         methods = [
             member for member in vars(store.BaseStore) if not member.startswith("_")
         ]
-        self.assertEqual(len(methods), 7)
+        self.assertEqual(len(methods), 8)
         with self.assertRaises(NotImplementedError):
             store.BaseStore.request_ids()
         with self.assertRaises(NotImplementedError):
@@ -108,6 +108,14 @@ class BaseStoreTestCase(TestCase):
             store.BaseStore.save_panel("", "", None)
         with self.assertRaises(NotImplementedError):
             store.BaseStore.panel("", "")
+
+    def test_save_panels_defaults_to_save_panel(self):
+        with patch.object(store.BaseStore, "save_panel") as save_panel:
+            store.BaseStore.save_panels("bar", {"panel1": {"a": 1}, "panel2": None})
+        self.assertEqual(
+            save_panel.call_args_list,
+            [(("bar", "panel1", {"a": 1}),), (("bar", "panel2", None),)],
+        )
 
 
 class CommonStoreTestsMixin:
@@ -176,6 +184,16 @@ class CommonStoreTestsMixin:
         self.store.save_panel(bar_id, "bar.panel", {"a": 1})
         self.assertTrue(self.store.exists(bar_id))
         self.assertEqual(self.store.panel(bar_id, "bar.panel"), {"a": 1})
+
+    def test_save_panels(self):
+        bar_id = self._get_request_id("bar")
+        self.store.save_panel(bar_id, "panel1", {"a": 1})
+        self.store.save_panels(bar_id, {"panel2": {"b": 2}, "panel3": {"c": 3}})
+        self.assertTrue(self.store.exists(bar_id))
+        self.assertEqual(
+            dict(self.store.panels(bar_id)),
+            {"panel1": {"a": 1}, "panel2": {"b": 2}, "panel3": {"c": 3}},
+        )
 
     def test_panel(self):
         missing_id = self._get_request_id("missing")
@@ -324,6 +342,17 @@ class DatabaseStoreTestCase(CommonStoreTestsMixin, TestCase):
         with CaptureQueriesContext(connection) as context:
             self.store.exists(id1)
         self.assertEqual(len(context.captured_queries), 1)
+
+    def test_save_panels_writes_entry_once(self):
+        id1 = str(uuid.uuid4())
+        self.store.set(id1)
+        with CaptureQueriesContext(connection) as context:
+            self.store.save_panels(
+                id1, {"panel1": {"a": 1}, "panel2": {"b": 2}, "panel3": {"c": 3}}
+            )
+        updates = [q for q in context.captured_queries if q["sql"].startswith("UPDATE")]
+        self.assertEqual(len(updates), 1)
+        self.assertEqual(len(dict(self.store.panels(id1))), 3)
 
 
 @override_settings(

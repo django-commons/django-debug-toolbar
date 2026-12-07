@@ -3,6 +3,13 @@ Change log
 
 Pending
 
+* Saved the panels' data to the store once per request instead of each time
+  a panel recorded stats. With the ``DatabaseStore``, this replaces about 16
+  rewrites of the request's ``HistoryEntry`` with a single write.
+* Added ``BaseStore.save_panels()`` to save the data of several panels at
+  once. Custom stores inherit a default that calls ``save_panel()`` for each
+  panel.
+
 9.0.0 (2026-11-23)
 ------------------
 
