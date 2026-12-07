@@ -76,7 +76,7 @@ We encourage using squash merging to keep the history clean. This has
 the additional benefit that contributors do not have to clean up the
 commit history when submitting a pull request. This isn't a hard rule: If
 keeping individual commits produces a more understandable result feel
-free to use rebased commits or even merges. Trust your judgement.
+free to use rebased commits or even merges. Trust your judgment.
 Project priorities
 ------------------
 
