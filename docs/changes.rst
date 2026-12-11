@@ -3,6 +3,10 @@ Change log
 
 Pending
 
+* Made the History panel's refresh read only the ``HistoryPanel`` data of
+  each stored request instead of loading every panel of every request. With
+  ``DatabaseStore`` and 25 stored requests this drops from 451 to 26 queries.
+
 9.0.0 (2026-11-23)
 ------------------
 

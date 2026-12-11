@@ -1,7 +1,9 @@
 import copy
 import html
 
+from django.db import connection
 from django.test import RequestFactory, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 
 from debug_toolbar.panels.history import HistoryPanel
@@ -224,6 +226,25 @@ class HistoryViewsTestCase(IntegrationTestCase):
 
         for val in ["spam", "eggs"]:
             self.assertIn(val, data["requests"][1]["content"])
+
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={
+            "TOOLBAR_STORE_CLASS": "debug_toolbar.store.DatabaseStore"
+        }
+    )
+    def test_history_refresh_database_store_queries(self):
+        """Refreshing the history reads only the HistoryPanel data of each request."""
+        for i in range(3):
+            self.client.get("/json_view/", {"i": i}, content_type="application/json")
+
+        with CaptureQueriesContext(connection) as context:
+            response = self.client.get(
+                reverse("djdt:history_refresh"), data={"request_id": "foo"}
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["requests"]), 3)
+        # One query for the stored request ids and one per stored request.
+        self.assertEqual(len(context.captured_queries), 4)
 
     def test_history_refresh_json_items_key(self):
         """
