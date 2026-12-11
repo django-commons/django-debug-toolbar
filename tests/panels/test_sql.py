@@ -10,7 +10,8 @@ from asgiref.sync import sync_to_async
 from django.contrib.auth.models import User
 from django.db import connection, transaction
 from django.db.backends.utils import CursorDebugWrapper, CursorWrapper
-from django.db.models import Count
+from django.db.models import BooleanField, Count
+from django.db.models.expressions import RawSQL
 from django.db.utils import DatabaseError
 from django.shortcuts import render
 from django.test.utils import override_settings
@@ -415,7 +416,7 @@ class SQLPanelTestCase(BaseTestCase):
         self.assertEqual(len(self.panel._queries), 0)
 
         # non-ASCII text query
-        list(User.objects.extra(where=["username = 'apéro'"]))
+        list(User.objects.filter(RawSQL("username = 'apéro'", [], BooleanField())))
         self.assertEqual(len(self.panel._queries), 1)
 
         # non-ASCII text parameters
