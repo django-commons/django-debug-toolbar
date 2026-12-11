@@ -64,6 +64,8 @@ mousedown
 mouseup
 multi
 neo
+nonce
+nonces
 nothreading
 paddings
 pre
@@ -88,6 +90,7 @@ stacktrace
 stacktraces
 startup
 staticfiles
+stylesheets
 subclassing
 theming
 timeline

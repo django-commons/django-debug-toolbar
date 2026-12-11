@@ -3,6 +3,9 @@ Change log
 
 Pending
 
+* Documented how the toolbar works with a ``Content-Security-Policy`` header
+  in the installation troubleshooting section.
+
 9.0.0 (2026-11-23)
 ------------------
 
