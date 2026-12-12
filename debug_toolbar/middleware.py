@@ -144,6 +144,8 @@ class DebugToolbarMiddleware:
         if not show_toolbar(request) or DebugToolbar.is_toolbar_request(request):
             return self.get_response(request)
         toolbar = DebugToolbar(request, self.get_response)
+        # Save all the panels' stats at once at the end of the request.
+        toolbar.defer_store_writes()
         # Activate instrumentation ie. monkey-patch.
         for panel in toolbar.enabled_panels:
             panel.enable_instrumentation()
@@ -168,6 +170,8 @@ class DebugToolbarMiddleware:
             return response
 
         toolbar = DebugToolbar(request, self.get_response)
+        # Save all the panels' stats at once at the end of the request.
+        toolbar.defer_store_writes()
 
         # Activate instrumentation ie. monkey-patch.
         for panel in toolbar.enabled_panels:
@@ -198,6 +202,7 @@ class DebugToolbarMiddleware:
         for panel in reversed(toolbar.enabled_panels):
             panel.generate_stats(request, response)
             panel.generate_server_timing(request, response)
+        toolbar.save_deferred_stats()
 
         # Always render the toolbar for the history panel, even if it is not
         # included in the response.

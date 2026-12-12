@@ -55,6 +55,9 @@ class DebugToolbar:
         self._panels = {panel.panel_id: panel for panel in reversed(panels)}
         self.stats = {}
         self.server_timing_stats = {}
+        # Panel ids whose stats are waiting to be saved, while writes to the
+        # store are deferred. None when stats are saved as they're recorded.
+        self._unsaved_panel_ids: dict[str, None] | None = None
         self.request_id = request_id
         self.init_store()
         self._created.send(request, toolbar=self)
@@ -134,6 +137,33 @@ class DebugToolbar:
         return self.config["RENDER_PANELS"] or False
 
     # Handle storing toolbars in memory and fetching them later on
+
+    def defer_store_writes(self):
+        """
+        Hold the panels' stats in memory instead of saving them to the store
+        each time they're recorded, until :meth:`save_deferred_stats`.
+        """
+        if self._unsaved_panel_ids is None:
+            self._unsaved_panel_ids = {}
+
+    def save_panel_stats(self, panel_id: str):
+        """Save the stats recorded for the given panel to the store."""
+        if self._unsaved_panel_ids is not None:
+            self._unsaved_panel_ids[panel_id] = None
+            return
+        self.store.save_panel(self.request_id, panel_id, self.stats[panel_id])
+
+    def save_deferred_stats(self):
+        """
+        Save the stats held back by :meth:`defer_store_writes` to the store in
+        a single call, then go back to saving stats as they're recorded.
+        """
+        panel_ids, self._unsaved_panel_ids = self._unsaved_panel_ids, None
+        if panel_ids:
+            self.store.save_panels(
+                self.request_id,
+                {panel_id: self.stats[panel_id] for panel_id in panel_ids},
+            )
 
     def init_store(self):
         # Store already initialized.

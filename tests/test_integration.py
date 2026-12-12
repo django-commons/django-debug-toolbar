@@ -13,7 +13,7 @@ from django.db import DatabaseError, connection
 from django.http import HttpResponse
 from django.template.loader import get_template
 from django.test import RequestFactory
-from django.test.utils import override_settings
+from django.test.utils import CaptureQueriesContext, override_settings
 
 from debug_toolbar.forms import SignedDataForm
 from debug_toolbar.middleware import (
@@ -430,6 +430,39 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
         self.assertEqual(
             toolbar.get_panel_by_id(HistoryPanel.panel_id).get_stats()["data"],
             {"foo": "bar"},
+        )
+
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={
+            "TOOLBAR_STORE_CLASS": "debug_toolbar.store.DatabaseStore"
+        }
+    )
+    def test_database_store_saves_request_once(self):
+        """
+        The panels' stats are written to the DatabaseStore once per request,
+        not once per call to record_stats().
+        """
+        with CaptureQueriesContext(connection) as context:
+            response = self.client.get("/execute_sql/")
+        self.assertEqual(response.status_code, 200)
+        updates = [
+            q
+            for q in context.captured_queries
+            if q["sql"].startswith("UPDATE")
+            and "debug_toolbar_historyentry" in q["sql"]
+        ]
+        self.assertEqual(len(updates), 1)
+
+        store = get_store()
+        request_ids = list(store.request_ids())
+        self.assertEqual(len(request_ids), 1)
+        toolbar = DebugToolbar.fetch(request_ids[0])
+        self.assertEqual(
+            toolbar.get_panel_by_id(HistoryPanel.panel_id).get_stats()["status_code"],
+            200,
+        )
+        self.assertEqual(
+            len(toolbar.get_panel_by_id(SQLPanel.panel_id).get_stats()["queries"]), 1
         )
 
     def test_template_source_checks_show_toolbar(self):

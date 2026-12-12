@@ -237,6 +237,16 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "djDebug")
 
+    async def test_panel_stats_saved_once_in_async_mode(self):
+        store = get_store()
+        with patch.object(store, "save_panels", wraps=store.save_panels) as save_panels:
+            response = await self.async_client.get("/async_execute_sql/")
+        self.assertEqual(response.status_code, 200)
+        save_panels.assert_called_once()
+        _request_id, panels = save_panels.call_args.args
+        self.assertIn(SQLPanel.panel_id, panels)
+        self.assertIn(HistoryPanel.panel_id, panels)
+
     @override_settings(DEFAULT_CHARSET="iso-8859-1")
     async def test_non_utf8_charset(self):
         response = await self.async_client.get("/regular/ASCII/")

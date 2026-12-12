@@ -214,15 +214,15 @@ class Panel:
         Store data gathered by the panel. ``stats`` is a :class:`dict`.
 
         Each call to ``record_stats`` updates the store's data for
-        the panel.
+        the panel. During a request, the toolbar saves the data of all
+        panels to the store once, after the panels have generated their
+        stats.
 
         To support backwards compatibility, it will also update the
         panel's statistics dictionary.
         """
         self.toolbar.stats.setdefault(self.panel_id, {}).update(stats)
-        self.toolbar.store.save_panel(
-            self.toolbar.request_id, self.panel_id, self.toolbar.stats[self.panel_id]
-        )
+        self.toolbar.save_panel_stats(self.panel_id)
 
     def get_stats(self):
         """
