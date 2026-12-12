@@ -26,14 +26,19 @@ our responsibility, it's generally kind to try to help them as much as your
 time and energy allows. "Unfortunately, I don't have the availability to help
 right now." is a perfectly valid response.
 
-For feature requests, people are encouraged to use their best judgment. The
-toolbar shouldn't try to solve every debugging problem or have a direct
-integration with all tools. However, it should seek to be flexible and useful
-in the Django ecosystem.
+Feature requests should be assessed by whether they make the toolbar great for
+most people, even if it isn't perfect for everyone. The toolbar shouldn't try
+to solve every debugging problem or have a direct integration with all tools.
+However, it should seek to be flexible and useful in the Django ecosystem.
 
-If consensus can't be arrived at, the
-``@django-commons/django-debug-toolbar-admins`` will make a final decision with
-the more involved member on the issue taking priority.
+For a feature request to be accepted, it needs an advocate on the team. If no
+member of ``@django-commons/django-debug-toolbar-committers`` or
+``@django-commons/django-debug-toolbar-admins`` is willing to champion and help
+maintain the feature, the request can be declined.
+
+If consensus can't be reached in any discussion, the
+``@django-commons/django-debug-toolbar-admins`` will make a final decision,
+giving priority to the view of the member more involved in the issue.
 
 Closing old issues
 ^^^^^^^^^^^^^^^^^^^
@@ -77,6 +82,7 @@ the additional benefit that contributors do not have to clean up the
 commit history when submitting a pull request. This isn't a hard rule: If
 keeping individual commits produces a more understandable result feel
 free to use rebased commits or even merges. Trust your judgment.
+
 Project priorities
 ------------------
 
