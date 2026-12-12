@@ -69,6 +69,8 @@ docs = [
   "sphinxcontrib-spelling",
 ]
 lint = [ "pre-commit" ]
+mysql = [ "mysqlclient" ]
+postgres = [ "psycopg[binary]" ]
 
 [tool.hatch]
 version.source = "code"

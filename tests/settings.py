@@ -60,6 +60,8 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "tests.urls"
 
+TEST_RUNNER = "tests.runner.DockerDatabaseRunner"
+
 TEMPLATES = [
     {
         "NAME": "jinja2",

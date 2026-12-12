@@ -48,19 +48,6 @@ jobs:
         python-version:
           ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.15t"]
 
-    services:
-      mariadb:
-        image: mariadb:11.8
-        env:
-          MARIADB_ROOT_PASSWORD: debug_toolbar
-        options: >-
-          --health-cmd "mariadb-admin ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 3306:3306
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -95,10 +82,7 @@ jobs:
         run: tox
         env:
           DB_BACKEND: mysql
-          DB_USER: root
-          DB_PASSWORD: debug_toolbar
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_IMAGE: mariadb:11.8
           COVERAGE_FILE: ".coverage.mysql.${{ matrix.python-version }}"
 
       - name: Store coverage file
@@ -161,21 +145,6 @@ jobs:
             env:
               DJANGO_SELENIUM_TESTS: "true"
 
-    services:
-      postgres:
-        image: postgis/postgis:17-3.5
-        env:
-          POSTGRES_DB: debug_toolbar
-          POSTGRES_USER: debug_toolbar
-          POSTGRES_PASSWORD: debug_toolbar
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -215,8 +184,7 @@ jobs:
         run: tox
         env:
           DB_BACKEND: ${{ matrix.database }}
-          DB_HOST: localhost
-          DB_PORT: 5432
+          DB_IMAGE: postgis/postgis:17-3.5
           DJANGO_SELENIUM_TESTS: ${{ matrix.env.DJANGO_SELENIUM_TESTS }}
           COVERAGE_FILE: ".coverage.${{ matrix.database }}.${{ matrix.python-version }}"
 

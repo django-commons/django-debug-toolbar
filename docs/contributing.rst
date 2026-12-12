@@ -91,10 +91,29 @@ disabled, run the following::
 
     $ DJANGO_SELENIUM_TESTS= tox
 
-To test via ``tox`` against other databases, you'll need to create the user,
-database and assign the proper permissions. For PostgreSQL in a ``psql``
-shell (note this allows the debug_toolbar user the permission to create
-databases)::
+Testing against other databases
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Set ``DB_IMAGE`` to have the test runner start a throwaway Docker container
+for the database. Docker must be running. The ``tox`` environment picks the
+matching database driver::
+
+    $ DB_IMAGE=postgres:17 tox -e py313-dj52-psycopg3
+    $ DB_IMAGE=postgis/postgis:17-3.5 tox -e py313-dj52-postgis3
+    $ DB_IMAGE=mariadb:11.8 tox -e py313-dj52-mysql
+
+To use ``make test`` instead::
+
+    $ python -m pip install --group postgres
+    $ DB_BACKEND=postgresql DB_IMAGE=postgres:17 make test
+    $ python -m pip install --group mysql
+    $ DB_BACKEND=postgresql DB_IMAGE=mariadb:11.8 make test
+
+If you prefer not to use docker or would like to use a database you manage
+yourself, leave out ``DB_IMAGE`` and set
+``DB_HOST``, ``DB_PORT``, ``DB_NAME``, ``DB_USER`` and ``DB_PASSWORD``
+(``tox`` defaults these to a local ``debug_toolbar`` database and user).
+For PostgreSQL, create the user and database in a ``psql`` shell::
 
     psql> CREATE USER debug_toolbar WITH PASSWORD 'debug_toolbar';
     psql> ALTER USER debug_toolbar CREATEDB;
@@ -107,6 +126,9 @@ For MySQL/MariaDB in a ``mysql`` shell::
     mysql> CREATE USER 'debug_toolbar'@'localhost' IDENTIFIED BY 'debug_toolbar';
     mysql> GRANT ALL PRIVILEGES ON debug_toolbar.* TO 'debug_toolbar'@'localhost';
     mysql> GRANT ALL PRIVILEGES ON test_debug_toolbar.* TO 'debug_toolbar'@'localhost';
+
+JavaScript tests
+~~~~~~~~~~~~~~~~
 
 The toolbar also ships a JavaScript test suite that runs in a real browser
 with `Vitest <https://vitest.dev/>`_ and
