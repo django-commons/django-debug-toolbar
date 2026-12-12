@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Switched how to run tests locally using docker containers of databases.
+
 9.0.0 (2026-11-23)
 ------------------
 
