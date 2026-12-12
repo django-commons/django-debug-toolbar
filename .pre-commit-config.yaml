@@ -22,6 +22,10 @@ repos:
       rev: 1.33.0
       hooks:
           - id: django-upgrade
+    - repo: https://github.com/codingjoe/cssupgrade
+      rev: 2026.2.1
+      hooks:
+          - id: cssupgrade
     - repo: https://github.com/codingjoe/esupgrade
       rev: 2026.1.3
       hooks:
