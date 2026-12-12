@@ -285,22 +285,34 @@ And for Apache:
 Content Security Policy
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-If your project sends a ``Content-Security-Policy`` header, for example with
-`django-csp`_ or Django's built-in CSP support (Django 6.0+), the browser
-console may show the toolbar's scripts or stylesheets as blocked.
+If the browser console shows the toolbar's scripts or stylesheets blocked by
+your Content Security Policy (from :doc:`Django's CSP support
+<django:howto/csp>` or `django-csp`_), allow them in one of two ways.
 
 The toolbar doesn't use inline scripts or styles. It loads its JavaScript and
-CSS from your static files, and fetches panel content from its own URLs. So it
-works with a policy that allows your static files origin in ``script-src`` and
-``style-src`` (``'self'`` when static files are served by ``runserver``), and
-your application's origin in ``connect-src``.
+CSS from your static files and fetches panel content from its own URLs. Allow
+your static files origin in ``script-src`` and ``style-src``, and your site in
+``connect-src``. With Django's support and static files served by
+``runserver``, that is:
 
-If your policy relies on nonces instead, the toolbar adds the request's nonce
-to its ``<script>`` and ``<link>`` tags automatically. It only does so when the
-nonce is used while rendering the page (for example ``{{ request.csp_nonce }}``
-with django-csp, or ``{{ csp_nonce }}`` with Django's built-in support), because
-that is also when the nonce is added to the header. On pages that don't use the
-nonce, the toolbar's assets need to be allowed by origin as described above.
+.. code-block:: python
+
+    from django.utils.csp import CSP
+
+    SECURE_CSP = {
+        "default-src": [CSP.SELF],
+        "script-src": [CSP.SELF],
+        "style-src": [CSP.SELF],
+        "connect-src": [CSP.SELF],
+    }
+
+If your policy relies on nonces, the toolbar adds the request's nonce to its
+``<script>`` and ``<link>`` tags. The nonce is only sent in the header when the
+page itself uses it while rendering, for example ``{{ csp_nonce }}`` or
+``{% csp_nonce_attr %}`` with Django, or ``{{ request.csp_nonce }}`` with
+django-csp. On a page that never uses the nonce, the header has none, so the
+toolbar's tags are blocked. Either use the nonce in your base template or
+also allow the toolbar's assets by origin as shown above.
 
 .. _django-csp: https://github.com/mozilla/django-csp
 
