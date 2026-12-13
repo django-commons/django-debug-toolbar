@@ -521,6 +521,20 @@
     min-width: 50px;
 }
 
+#djDebug #djDebugShortcutsList kbd {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 6px;
+    border: 1px solid var(--djdt-button-border-color);
+    border-radius: 4px;
+    background-color: var(--djdt-table-header-background-color);
+    box-shadow: 0 1px 0 var(--djdt-button-border-color);
+    font-family: var(--djdt-font-family-monospace);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+}
+
 #djDebug .djdt-panelContent thead th {
     padding: 8px 10px;
     color: var(--djdt-table-header-color);

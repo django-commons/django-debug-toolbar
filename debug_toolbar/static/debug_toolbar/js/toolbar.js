@@ -28,7 +28,7 @@ function toggleShortcuts() {
     ];
     for (const link of djDebug.querySelectorAll("a[aria-keyshortcuts]")) {
         rows.push([
-            link.getAttribute("aria-keyshortcuts").replace(" ", " then "),
+            link.getAttribute("aria-keyshortcuts"),
             link.getAttribute("title") || link.textContent.trim(),
         ]);
     }
@@ -36,7 +36,15 @@ function toggleShortcuts() {
     list.replaceChildren();
     for (const [keys, label] of rows) {
         const row = list.insertRow();
-        row.insertCell().textContent = keys;
+        const keysCell = row.insertCell();
+        for (const [index, key] of keys.split(" ").entries()) {
+            if (index > 0) {
+                keysCell.append(" then ");
+            }
+            const kbd = document.createElement("kbd");
+            kbd.textContent = key;
+            keysCell.append(kbd);
+        }
         row.insertCell().textContent = label;
     }
     djdt.hidePanels();
