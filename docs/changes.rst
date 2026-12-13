@@ -6,9 +6,8 @@ Pending
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
 * Defined project governance in contribution documentation.
-* Fixed the History panel refresh loading every panel for each stored
-  request. It now only loads the History panel data, which with
-  ``DatabaseStore`` cuts 451 queries down to 26 for 25 requests.
+* Updated the History panel's refresh view to use the ``store`` API directory,
+  reducing the number of queries generated when using ``DatabaseStore``.
 
 9.0.0 (2026-11-23)
 ------------------
