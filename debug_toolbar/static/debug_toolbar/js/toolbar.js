@@ -6,9 +6,105 @@ import {
     replaceToolbarState,
 } from "./utils.js";
 
+const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+// Timestamp of the last "g" keypress, or 0 when no shortcut prefix is armed.
+let shortcutPrefixAt = 0;
+
+function prefixArmed() {
+    return Date.now() - shortcutPrefixAt < 1000;
+}
+
+function toggleShortcuts() {
+    const djDebug = getDebugElement();
+    const dialog = djDebug.querySelector("#djDebugShortcuts");
+    if ($$.visible(dialog)) {
+        $$.hide(dialog);
+        return;
+    }
+    const rows = [
+        ["?", "Show shortcuts"],
+        ["Esc", "Close"],
+    ];
+    for (const link of djDebug.querySelectorAll("a[aria-keyshortcuts]")) {
+        rows.push([
+            link.getAttribute("aria-keyshortcuts"),
+            link.getAttribute("title") || link.textContent.trim(),
+        ]);
+    }
+    const list = djDebug.querySelector("#djDebugShortcutsList");
+    list.replaceChildren();
+    for (const [keys, label] of rows) {
+        const row = list.insertRow();
+        const keysCell = row.insertCell();
+        for (const [index, key] of keys.split(" ").entries()) {
+            if (index > 0) {
+                keysCell.append(" then ");
+            }
+            const kbd = document.createElement("kbd");
+            kbd.textContent = key;
+            keysCell.append(kbd);
+        }
+        row.insertCell().textContent = label;
+    }
+    djdt.hidePanels();
+    $$.show(dialog);
+}
+
+function activateShortcut(djDebug, key) {
+    const letter = key.toLowerCase();
+    if (letter.length === 1 && prefixArmed()) {
+        shortcutPrefixAt = 0;
+        const link = djDebug.querySelector(
+            `a[aria-keyshortcuts="g ${letter}"]`
+        );
+        if (link) {
+            // Clicking the panel link also closes the shortcuts dialog.
+            link.click();
+        }
+    }
+}
+
 function onKeyDown(event) {
-    if (event.keyCode === 27) {
-        djdt.hideOneLevel();
+    const djDebug = getDebugElement();
+    const key = event.key;
+    const shortcutsEnabled = djDebug.dataset.keyboardShortcuts === "True";
+    const shortcutBlocked =
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        EDITABLE_TAGS.has(event.target?.tagName) ||
+        event.target?.isContentEditable;
+    const shortcutsActive = shortcutsEnabled && !shortcutBlocked;
+
+    if (shortcutsEnabled && shortcutBlocked && key !== "Escape") {
+        shortcutPrefixAt = 0;
+    }
+
+    switch (key) {
+        case "Escape":
+            djdt.hideOneLevel();
+            break;
+        case "?":
+            if (shortcutsActive) {
+                event.preventDefault();
+                shortcutPrefixAt = 0;
+                toggleShortcuts();
+            }
+            break;
+        case "g":
+            if (shortcutsActive) {
+                if (prefixArmed()) {
+                    activateShortcut(djDebug, key);
+                } else {
+                    shortcutPrefixAt = Date.now();
+                }
+            }
+            break;
+        default:
+            if (shortcutsActive) {
+                activateShortcut(djDebug, key);
+            }
     }
 }
 
@@ -300,6 +396,11 @@ const djdt = {
     },
     hideOneLevel() {
         const djDebug = getDebugElement();
+        const shortcuts = djDebug.querySelector("#djDebugShortcuts");
+        if (shortcuts && $$.visible(shortcuts)) {
+            $$.hide(shortcuts);
+            return;
+        }
         const win = djDebug.querySelector("#djDebugWindow");
         if ($$.visible(win)) {
             $$.hide(win);

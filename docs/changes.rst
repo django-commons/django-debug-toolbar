@@ -6,6 +6,9 @@ Pending
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
 * Defined project governance in contribution documentation.
+* Added keyboard shortcuts to the toolbar: ``?`` shows the available
+  shortcuts and ``g`` followed by a panel letter opens it. Set
+  ``ENABLE_KEYBOARD_SHORTCUTS`` to ``False`` to disable them.
 
 9.0.0 (2026-11-23)
 ------------------
