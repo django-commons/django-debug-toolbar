@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import datetime
 import os
 import unittest
@@ -6,21 +7,23 @@ from unittest.mock import call, patch
 
 import django
 from asgiref.sync import sync_to_async
-from django.apps import apps
 from django.contrib.auth.models import User
 from django.db import connection, transaction
 from django.db.backends.utils import CursorDebugWrapper, CursorWrapper
-from django.db.models import Count
+from django.db.models import BooleanField, Count
+from django.db.models.expressions import RawSQL
 from django.db.utils import DatabaseError
 from django.shortcuts import render
 from django.test.utils import override_settings
 from sqlparse.exceptions import SQLParseError
 
 import debug_toolbar.panels.sql.tracking as sql_tracking
-from debug_toolbar import settings as dt_settings
 from debug_toolbar.models import HistoryEntry
-from debug_toolbar.panels.sql import SQLPanel, tracking
+from debug_toolbar.panels.sql import SQLPanel
+from debug_toolbar.panels.sql.forms import SQLSelectForm
 from debug_toolbar.panels.sql.utils import parse_sql
+from debug_toolbar.recording import suppress_sql_recording
+from debug_toolbar.store import DatabaseStore
 
 try:
     import psycopg
@@ -39,15 +42,13 @@ def sql_call(*, use_iterator=False):
 
 
 def sql_call_toolbar_model():
-    """Query one of the toolbar's models to test tracking of SQL queries."""
-    qs = HistoryEntry.objects.all()
-    return list(qs)
+    """Query the toolbar's store to test tracking of SQL queries."""
+    return DatabaseStore.request_ids()
 
 
 async def async_sql_call_toolbar_model():
-    """(async) Query one of the toolbar's models to test tracking of SQL queries."""
-    qs = HistoryEntry.objects.all()
-    return await sync_to_async(list)(qs)
+    """(async) Query the toolbar's store to test tracking of SQL queries."""
+    return await sync_to_async(DatabaseStore.request_ids)()
 
 
 async def async_sql_call(*, use_iterator=False):
@@ -62,21 +63,6 @@ async def concurrent_async_sql_call(*, use_iterator=False):
     if use_iterator:
         qs = qs.iterator()
     return await asyncio.gather(sync_to_async(list)(qs), User.objects.acount())
-
-
-def patch_tracking_ddt_models():
-    """
-    Set the tracking.DDT_MODELS constant to the toolbar's models.
-    This only gets configured when the store is set to the DatabaseStore.
-    """
-    if (
-        dt_settings.get_config()["TOOLBAR_STORE_CLASS"]
-        == "debug_toolbar.store.DatabaseStore"
-    ):
-        apps.get_app_config("debug_toolbar").import_models()
-        tracking.DDT_MODELS = {
-            m._meta.db_table for m in apps.get_app_config("debug_toolbar").get_models()
-        }
 
 
 class SQLPanelTestCase(BaseTestCase):
@@ -229,7 +215,6 @@ class SQLPanelTestCase(BaseTestCase):
         """
         self.assertEqual(len(self.panel._queries), 0)
 
-        patch_tracking_ddt_models()
         sql_call_toolbar_model()
 
         # ensure query was logged
@@ -250,7 +235,6 @@ class SQLPanelTestCase(BaseTestCase):
         """
         self.assertEqual(len(self.panel._queries), 0)
 
-        patch_tracking_ddt_models()
         await async_sql_call_toolbar_model()
 
         # ensure query was logged
@@ -271,7 +255,6 @@ class SQLPanelTestCase(BaseTestCase):
         """
         self.assertEqual(len(self.panel._queries), 0)
 
-        patch_tracking_ddt_models()
         sql_call_toolbar_model()
 
         self.assertEqual(len(self.panel._queries), 0)
@@ -289,10 +272,30 @@ class SQLPanelTestCase(BaseTestCase):
         """
         self.assertEqual(len(self.panel._queries), 0)
 
-        patch_tracking_ddt_models()
         await async_sql_call_toolbar_model()
 
         self.assertEqual(len(self.panel._queries), 0)
+
+    def test_suppress_sql_recording(self):
+        with suppress_sql_recording(), connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        self.assertEqual(len(self.panel._queries), 0)
+
+        # Recording resumes after the block, even if it raised.
+        with contextlib.suppress(ValueError), suppress_sql_recording():
+            raise ValueError
+        sql_call()
+        self.assertEqual(len(self.panel._queries), 1)
+
+    @override_settings(DEBUG_TOOLBAR_CONFIG={"SKIP_TOOLBAR_QUERIES": False})
+    def test_suppress_sql_recording_skip_toolbar_queries_false(self):
+        """
+        SKIP_TOOLBAR_QUERIES=False shows every query the toolbar runs,
+        including those without a table such as BEGIN/COMMIT.
+        """
+        with suppress_sql_recording(), connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        self.assertEqual(len(self.panel._queries), 1)
 
     @unittest.skipUnless(
         connection.vendor == "postgresql", "Test valid only on PostgreSQL"
@@ -413,7 +416,7 @@ class SQLPanelTestCase(BaseTestCase):
         self.assertEqual(len(self.panel._queries), 0)
 
         # non-ASCII text query
-        list(User.objects.extra(where=["username = 'apéro'"]))
+        list(User.objects.filter(RawSQL("username = 'apéro'", [], BooleanField())))
         self.assertEqual(len(self.panel._queries), 1)
 
         # non-ASCII text parameters
@@ -514,6 +517,84 @@ class SQLPanelTestCase(BaseTestCase):
             self.panel._queries[0]["params"],
             ['{"foo": "bar"}'],
         )
+
+    @unittest.skipUnless(
+        connection.vendor == "postgresql", "Test valid only on PostgreSQL"
+    )
+    def test_postgres_array_and_range_params_round_trip(self):
+        """
+        Queries with array and range params can be re-run from the store.
+
+        Ref: https://github.com/django-commons/django-debug-toolbar/issues/747
+        """
+        from django.db.backends.postgresql.psycopg_any import (
+            DateTimeTZRange,
+            NumericRange,
+        )
+
+        from ..models import PostgresRange
+
+        start = datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc)
+        dt_range = DateTimeTZRange(start, start + datetime.timedelta(days=1))
+        # A row matching every query below, so re-running a query with a
+        # mangled param returns nothing instead of passing silently.
+        PostgresRange.objects.create(
+            ints=[1, 2, 3],
+            int_range=NumericRange(1, 5),
+            datetime_range=dt_range,
+            number=5,
+            timestamp=start,
+        )
+        querysets = {
+            "array contains": PostgresRange.objects.filter(ints__contains=[1, 2]),
+            "array overlap": PostgresRange.objects.filter(ints__overlap=[1, 2]),
+            # The ORM expands arrays into ARRAY[%s, ...], so use raw SQL to
+            # pass a list as a single param.
+            "raw array param": PostgresRange.objects.raw(
+                "SELECT * FROM tests_postgresrange WHERE ints @> %s::integer[]",
+                [[1, 2]],
+            ),
+            "range contains range": PostgresRange.objects.filter(
+                int_range__contains=NumericRange(1, 5)
+            ),
+            "range exact": PostgresRange.objects.filter(int_range=NumericRange(1, 5)),
+            "range overlap": PostgresRange.objects.filter(
+                datetime_range__overlap=dt_range
+            ),
+            "range contains value": PostgresRange.objects.filter(
+                datetime_range__contains=start
+            ),
+            "int contained by": PostgresRange.objects.filter(
+                number__contained_by=NumericRange(0, 10)
+            ),
+            "datetime contained by": PostgresRange.objects.filter(
+                timestamp__contained_by=dt_range
+            ),
+        }
+        for queryset in querysets.values():
+            self.assertEqual(len(list(queryset)), 1)
+
+        response = self.panel.process_request(self.request)
+        self.panel.generate_stats(self.request, response)
+
+        # Skip the INSERT above.
+        queries = self.panel.get_stats()["queries"][1:]
+        self.assertEqual(len(queries), len(querysets))
+        for name, query in zip(querysets, queries):
+            # A transaction keeps one failing query from aborting the rest.
+            with self.subTest(name), transaction.atomic():
+                data = {
+                    "request_id": self.toolbar.request_id,
+                    "djdt_query_id": query["djdt_query_id"],
+                }
+                select_form = SQLSelectForm(data)
+                self.assertTrue(select_form.is_valid(), select_form.errors)
+                result, _ = select_form.select()
+                self.assertEqual(len(result), 1)
+                explain_form = SQLSelectForm(data)
+                self.assertTrue(explain_form.is_valid(), explain_form.errors)
+                result, _ = explain_form.explain()
+                self.assertTrue(result)
 
     @unittest.skipUnless(
         connection.vendor == "postgresql" and psycopg is None,

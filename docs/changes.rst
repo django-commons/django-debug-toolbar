@@ -3,6 +3,16 @@ Change log
 
 Pending
 
+* Documented project priorities, GitHub Discussions, contributor meetings,
+  and how to suggest community resources.
+* Defined project governance in contribution documentation.
+* Added keyboard shortcuts to the toolbar: ``?`` shows the available
+  shortcuts and ``g`` followed by a panel letter opens it. Set
+  ``ENABLE_KEYBOARD_SHORTCUTS`` to ``False`` to disable them.
+
+9.0.0 (2026-11-23)
+------------------
+
 * Added bottom padding to main panel so the last items on the page (usually
   table rows) are not stuck to the bottom of the screen while scrolling.
 * Clarified in the contributing documentation that developer tooling may
@@ -54,9 +64,11 @@ Pending
   ``functools.cached_property`` in the SQL panel.
 * Fixed the dead link to ``flamegraph.pl`` in the Flame Graph panel
   documentation.
-* Added keyboard shortcuts to the toolbar: ``?`` shows the available
-  shortcuts and ``g`` followed by a panel letter opens it. Set
-  ``ENABLE_KEYBOARD_SHORTCUTS`` to ``False`` to disable them.
+* Stopped the ``BEGIN`` and ``COMMIT`` of the toolbar's own transactions
+  from showing up in the SQL panel when using ``DatabaseStore`` or a
+  ``CacheStore`` with a database cache backend. The toolbar no longer
+  detects its queries by table name, so queries a project makes on the
+  toolbar's models are shown in the SQL panel.
 
 8.0.0 (2026-09-02)
 ------------------
