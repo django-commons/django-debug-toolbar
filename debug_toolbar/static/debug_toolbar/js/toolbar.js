@@ -43,36 +43,8 @@ function toggleShortcuts() {
     $$.show(dialog);
 }
 
-function onKeyDown(event) {
-    if (event.key === "Escape") {
-        djdt.hideOneLevel();
-        return;
-    }
-    const djDebug = getDebugElement();
-    if (djDebug.dataset.keyboardShortcuts !== "True") {
-        return;
-    }
-    if (
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        EDITABLE_TAGS.has(event.target?.tagName) ||
-        event.target?.isContentEditable
-    ) {
-        shortcutPrefixAt = 0;
-        return;
-    }
-    if (event.key === "?") {
-        event.preventDefault();
-        shortcutPrefixAt = 0;
-        toggleShortcuts();
-        return;
-    }
-    if (event.key === "g" && !prefixArmed()) {
-        shortcutPrefixAt = Date.now();
-        return;
-    }
-    const letter = event.key.toLowerCase();
+function activateShortcut(djDebug, key) {
+    const letter = key.toLowerCase();
     if (letter.length === 1 && prefixArmed()) {
         shortcutPrefixAt = 0;
         const link = djDebug.querySelector(
@@ -82,6 +54,49 @@ function onKeyDown(event) {
             // Clicking the panel link also closes the shortcuts dialog.
             link.click();
         }
+    }
+}
+
+function onKeyDown(event) {
+    const djDebug = getDebugElement();
+    const key = event.key;
+    const shortcutsEnabled = djDebug.dataset.keyboardShortcuts === "True";
+    const shortcutBlocked =
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        EDITABLE_TAGS.has(event.target?.tagName) ||
+        event.target?.isContentEditable;
+    const shortcutsActive = shortcutsEnabled && !shortcutBlocked;
+
+    if (shortcutsEnabled && shortcutBlocked && key !== "Escape") {
+        shortcutPrefixAt = 0;
+    }
+
+    switch (key) {
+        case "Escape":
+            djdt.hideOneLevel();
+            break;
+        case "?":
+            if (shortcutsActive) {
+                event.preventDefault();
+                shortcutPrefixAt = 0;
+                toggleShortcuts();
+            }
+            break;
+        case "g":
+            if (shortcutsActive) {
+                if (prefixArmed()) {
+                    activateShortcut(djDebug, key);
+                } else {
+                    shortcutPrefixAt = Date.now();
+                }
+            }
+            break;
+        default:
+            if (shortcutsActive) {
+                activateShortcut(djDebug, key);
+            }
     }
 }
 
