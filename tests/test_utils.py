@@ -203,3 +203,21 @@ class GetEditorUrlTestCase(unittest.TestCase):
             ):
                 url = get_editor_url("test.py", 5)
                 self.assertEqual(url, expected_url)
+
+    def test_get_editor_url_custom_template(self):
+        templates = {
+            "vscode://vscode-remote/wsl+Ubuntu{file}:{line}": (
+                "vscode://vscode-remote/wsl+Ubuntu/app/test.py:5"
+            ),
+            "myeditor://open?file={file}": "myeditor://open?file=/app/test.py",
+            # Placeholders other than {file} and {line} can't be filled in.
+            "myeditor://open?file={file}&col={column}": None,
+            # A malformed template doesn't raise.
+            "myeditor://open?file={file}&line={line": None,
+        }
+        for template, expected_url in templates.items():
+            with (
+                self.subTest(template=template),
+                override_settings(DEBUG_TOOLBAR_CONFIG={"EDITOR": template}),
+            ):
+                self.assertEqual(get_editor_url("/app/test.py", 5), expected_url)

@@ -130,6 +130,16 @@ Toolbar options
     * ``'vscodium'``
     * ``'windsurf'``
 
+  To use an editor or URL format that isn't listed, set ``EDITOR`` to a URL
+  template containing ``{file}`` and, optionally, ``{line}``. For example, to
+  open files with VS Code in a WSL distribution:
+
+  .. code-block:: python
+
+      DEBUG_TOOLBAR_CONFIG = {
+          "EDITOR": "vscode://vscode-remote/wsl+Ubuntu{file}:{line}",
+      }
+
 * ``INSERT_BEFORE``
 
   Default: ``'</body>'``
