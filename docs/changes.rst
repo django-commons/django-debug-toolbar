@@ -3,9 +3,9 @@ Change log
 
 Pending
 
-* Made the History panel's refresh read only the ``HistoryPanel`` data of
-  each stored request instead of loading every panel of every request. With
-  ``DatabaseStore`` and 25 stored requests this drops from 451 to 26 queries.
+* Fixed the History panel refresh loading every panel for each stored
+  request. It now only loads the History panel data, which with
+  ``DatabaseStore`` cuts 451 queries down to 26 for 25 requests.
 
 9.0.0 (2026-11-23)
 ------------------
