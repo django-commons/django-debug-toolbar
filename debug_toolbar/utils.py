@@ -8,6 +8,7 @@ import warnings
 from collections.abc import Sequence
 from pprint import PrettyPrinter, pformat
 from typing import Any
+from urllib.parse import quote
 
 from asgiref.local import Local
 from django.http import QueryDict
@@ -437,6 +438,9 @@ def get_editor_url(file: str, line: int = 1) -> str | None:
         "vscodium": "vscodium://file/{file}:{line}",
         "windsurf": "windsurf://file/{file}:{line}",
     }
-    template = formats.get(dt_settings.get_config()["EDITOR"])
+    editor = dt_settings.get_config()["EDITOR"]
+    template = formats.get(editor)
     if template:
         return template.format(file=file, line=line)
+    if isinstance(editor, str) and "://" in editor and "{file}" in editor:
+        return editor.replace("{line}", str(line)).replace("{file}", quote(file))

@@ -175,6 +175,17 @@ class SanitizeAndSortRequestVarsTestCase(unittest.TestCase):
 
 
 class GetEditorUrlTestCase(unittest.TestCase):
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={
+            "EDITOR": "vscode://vscode-remote/wsl+Ubuntu{file}:{line}"
+        }
+    )
+    def test_custom_editor_url(self):
+        self.assertEqual(
+            get_editor_url("/home/dev/my app/page#1.html", 12),
+            "vscode://vscode-remote/wsl+Ubuntu/home/dev/my%20app/page%231.html:12",
+        )
+
     @override_settings(DEBUG_TOOLBAR_CONFIG={"EDITOR": "vscode"})
     def test_get_editor_url(self):
         editors = {
@@ -194,6 +205,7 @@ class GetEditorUrlTestCase(unittest.TestCase):
             "vscode-insiders-remote": "vscode-insiders://vscode-remote/test.py:5",
             "vscodium": "vscodium://file/test.py:5",
             "windsurf": "windsurf://file/test.py:5",
+            "custom://open?path={file}": "custom://open?path=test.py",
             "non-existent-editor": None,
         }
         for editor, expected_url in editors.items():
