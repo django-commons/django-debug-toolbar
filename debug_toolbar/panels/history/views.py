@@ -52,9 +52,9 @@ def history_refresh(
 
     if form.is_valid():
         requests: list[dict[str, str]] = []
+        store = get_store()
         # Convert to list to handle mutations happening in parallel
-        for request_id in get_store().request_ids():
-            toolbar = DebugToolbar.fetch(request_id)
+        for request_id in store.request_ids():
             requests.append(
                 {
                     "id": request_id,
@@ -63,7 +63,7 @@ def history_refresh(
                         {
                             "request_id": request_id,
                             "history_context": {
-                                "history_stats": toolbar.store.panel(
+                                "history_stats": store.panel(
                                     request_id, "HistoryPanel"
                                 ),
                                 "form": HistoryStoreForm(
