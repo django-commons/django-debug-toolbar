@@ -7,6 +7,8 @@ Pending
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
 * Defined project governance in contribution documentation.
+* Updated the History panel's refresh view to use the ``store`` API directory,
+  reducing the number of queries generated when using ``DatabaseStore``.
 
 9.0.0 (2026-11-23)
 ------------------
