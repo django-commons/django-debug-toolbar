@@ -154,7 +154,8 @@ class MemoryStore(BaseStore):
     def save_panel(cls, request_id: str, panel_id: str, data: Any = None):
         """Save the panel data for the given request_id"""
         cls.set(request_id)
-        cls._request_store[request_id][panel_id] = serialize(data)
+        if request_id in cls._request_ids:
+            cls._request_store[request_id][panel_id] = serialize(data)
 
     @classmethod
     def panel(cls, request_id: str, panel_id: str) -> Any:
