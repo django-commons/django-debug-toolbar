@@ -130,6 +130,11 @@ Toolbar options
     * ``'vscodium'``
     * ``'windsurf'``
 
+  You can also set ``EDITOR`` to an editor URL containing ``{file}`` and,
+  optionally, ``{line}``. For example, to open a template in a particular
+  WSL distribution, use ``"vscode://vscode-remote/wsl+Ubuntu{file}:{line}"``.
+  The toolbar URL-encodes the file path and preserves its slashes.
+
 * ``INSERT_BEFORE``
 
   Default: ``'</body>'``

@@ -3,6 +3,7 @@ Change log
 
 Pending
 
+* Added support for custom editor URLs in the ``EDITOR`` setting.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
 * Defined project governance in contribution documentation.
