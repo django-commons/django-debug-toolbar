@@ -438,12 +438,7 @@ def get_editor_url(file: str, line: int = 1) -> str | None:
         "windsurf": "windsurf://file/{file}:{line}",
     }
     editor = dt_settings.get_config()["EDITOR"]
-    template = formats.get(editor)
-    if template is None and "{file}" in editor:
-        # Not a known editor name, so treat the setting as a custom URL
-        # template, e.g. "vscode://vscode-remote/wsl+Ubuntu{file}:{line}".
-        template = editor
-    if template:
+    if template := formats.get(editor, editor):
         try:
             return template.format(file=file, line=line)
         except (IndexError, KeyError, ValueError):

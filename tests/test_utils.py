@@ -194,7 +194,8 @@ class GetEditorUrlTestCase(unittest.TestCase):
             "vscode-insiders-remote": "vscode-insiders://vscode-remote/test.py:5",
             "vscodium": "vscodium://file/test.py:5",
             "windsurf": "windsurf://file/test.py:5",
-            "non-existent-editor": None,
+            # A name that isn't built in is used as the URL template itself.
+            "non-existent-editor": "non-existent-editor",
         }
         for editor, expected_url in editors.items():
             with (
@@ -214,6 +215,8 @@ class GetEditorUrlTestCase(unittest.TestCase):
             "myeditor://open?file={file}&col={column}": None,
             # A malformed template doesn't raise.
             "myeditor://open?file={file}&line={line": None,
+            # An empty setting links nothing.
+            "": None,
         }
         for template, expected_url in templates.items():
             with (
