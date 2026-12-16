@@ -282,6 +282,38 @@ And for Apache:
 .. _CORS errors: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS/Errors/CORSMissingAllowOrigin
 .. _Access-Control-Allow-Origin header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin
 
+Content Security Policy
+^^^^^^^^^^^^^^^^^^^^^^^
+
+If the browser console shows the toolbar's scripts or stylesheets blocked by
+your Content Security Policy (from :doc:`Django's CSP support
+<django:howto/csp>` or `django-csp`_), fix it in one of two ways.
+
+**Allow the toolbar's files by origin.** Add the origin your static files are
+served from to ``script-src`` and ``style-src``, and your site to
+``connect-src``. With Django's CSP support and static files served by
+``runserver``, that is:
+
+.. code-block:: python
+
+    from django.utils.csp import CSP
+
+    SECURE_CSP = {
+        "default-src": [CSP.SELF],
+        "script-src": [CSP.SELF],
+        "style-src": [CSP.SELF],
+        "connect-src": [CSP.SELF],
+    }
+
+**Or use the page's nonce.** If your policy relies on nonces, use the nonce in
+your base template, for example with ``{{ csp_nonce }}`` or
+``{% csp_nonce_attr %}`` in Django, or ``{{ request.csp_nonce }}`` in
+django-csp. The toolbar adds the nonce to its tags, but the nonce is only sent
+in the response header when the page uses it, so on a page that doesn't, the
+toolbar is blocked.
+
+.. _django-csp: https://github.com/mozilla/django-csp
+
 Django Channels & Async
 ^^^^^^^^^^^^^^^^^^^^^^^
 
