@@ -9,6 +9,8 @@ Pending
 * Defined project governance in contribution documentation.
 * Updated the History panel's refresh view to use the ``store`` API directory,
   reducing the number of queries generated when using ``DatabaseStore``.
+* Added the Tasks panel to the documented default value of
+  ``DEBUG_TOOLBAR_PANELS``.
 
 9.0.0 (2026-11-23)
 ------------------
