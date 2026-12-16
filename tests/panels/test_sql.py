@@ -460,7 +460,7 @@ class SQLPanelTestCase(BaseTestCase):
         list(
             User.objects.filter(
                 date_joined=datetime.datetime(
-                    2017, 12, 22, 16, 7, 1, tzinfo=datetime.timezone.utc
+                    2017, 12, 22, 16, 7, 1, tzinfo=datetime.UTC
                 )
             )
         )
@@ -534,7 +534,7 @@ class SQLPanelTestCase(BaseTestCase):
 
         from ..models import PostgresRange
 
-        start = datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc)
+        start = datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC)
         dt_range = DateTimeTZRange(start, start + datetime.timedelta(days=1))
         # A row matching every query below, so re-running a query with a
         # mangled param returns nothing instead of passing silently.
