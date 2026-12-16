@@ -39,7 +39,15 @@ repos:
     - repo: https://github.com/biomejs/pre-commit
       rev: v2.6.11
       hooks:
+          # Use the same Biome version for migrations and checks.
+          - id: biome-ci
+            name: biome migrate
+            entry: biome migrate --write
+            files: ^(\.pre-commit-config\.yaml|biome\.json)$
+            pass_filenames: false
           - id: biome-check
+            # Format the migrated config even when only the hook revision changed.
+            args: [biome.json]
             verbose: true
     - repo: https://github.com/astral-sh/ruff-pre-commit
       rev: "v0.17.7"
