@@ -385,6 +385,8 @@ class CacheStore(BaseStore):
     def save_panel(cls, request_id: str, panel_id: str, data: Any = None):
         """Save the panel data for the given request_id."""
         cls.set(request_id)
+        if not cls.exists(request_id):
+            return
         cache = cls._get_cache()
         request_key = cls._request_key(request_id)
         request_data = cache.get(request_key, {})
