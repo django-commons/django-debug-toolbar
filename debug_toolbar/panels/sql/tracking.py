@@ -289,4 +289,5 @@ class NormalCursorMixin(DjDTCursorWrapperMixin):
         return self._record(super().execute, sql, params)
 
     def executemany(self, sql, param_list):
+        param_list = list(param_list)
         return self._record(super().executemany, sql, param_list, many=True)

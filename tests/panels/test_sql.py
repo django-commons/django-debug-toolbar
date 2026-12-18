@@ -136,6 +136,22 @@ class SQLPanelTestCase(BaseTestCase):
         self.panel.generate_stats(self.request, response)
         self.assertNotIn("Executed", self.panel.content)
 
+    def test_executemany_with_param_iterator(self):
+        """A one-shot iterator of params is recorded, not left empty."""
+        self.assertEqual(len(self.panel._queries), 0)
+
+        with connection.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO tests_binary (field) VALUES (%s)",
+                ((value,) for value in (b"one", b"two")),
+            )
+
+        self.assertEqual(len(self.panel._queries), 1)
+        query = self.panel._queries[0]
+        self.assertTrue(query["many"])
+        self.assertEqual(query["sql"].count("INSERT INTO tests_binary"), 2)
+        self.assertEqual(Binary.objects.count(), 2)
+
     def test_executemany_with_empty_param_list(self):
         """An empty param list runs no statement but must still not raise."""
         self.assertEqual(len(self.panel._queries), 0)
