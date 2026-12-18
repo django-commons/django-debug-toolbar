@@ -343,6 +343,21 @@
       height: 50px;
     }
   }
+  span {
+    &.djDebugLineChart {
+      background-color: #777;
+      height: 3px;
+      position: absolute;
+      bottom: 0;
+      top: 0;
+      left: 0;
+      display: block;
+      z-index: 1000000001;
+    }
+    &.djDebugLineChartWarning {
+      background-color: #900;
+    }
+  }
   pre,
   code {
     display: block;
@@ -563,21 +578,6 @@
   }
   .djSQLDetailsDiv tbody th {
     text-align: left;
-  }
-  span {
-    &.djDebugLineChart {
-      background-color: #777;
-      height: 3px;
-      position: absolute;
-      bottom: 0;
-      top: 0;
-      left: 0;
-      display: block;
-      z-index: 1000000001;
-    }
-    &.djDebugLineChartWarning {
-      background-color: #900;
-    }
   }
   .highlight {
     color: var(--djdt-font-color);
