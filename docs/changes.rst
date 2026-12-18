@@ -16,6 +16,9 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Refactored the toolbar color scheme to use CSS ``light-dark()`` and follow
+  the page's ``color-scheme``. The color scheme toggle now switches the scheme
+  for the entire page.
 
 9.0.0 (2026-11-23)
 ------------------

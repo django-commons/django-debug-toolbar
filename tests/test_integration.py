@@ -1087,42 +1087,87 @@ class DebugToolbarLiveTestCase(StaticLiveServerTestCase):
         self.assertNotIn("/ajax/", history_panel.text)
         self.assertIn("/json_view/", history_panel.text)
 
-    def test_theme_toggle(self):
+    def test_color_scheme_toggle(self):
         self.get("/regular/basic/")
 
-        toolbar = self.selenium.find_element(By.ID, "djDebug")
-
-        # Check that the default theme is auto
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "auto")
-
-        # The theme toggle button is shown on the toolbar
-        toggle_button = self.selenium.find_element(By.ID, "djToggleThemeButton")
+        toggle_button = self.selenium.find_element(By.ID, "djToggleColorSchemeButton")
         self.assertTrue(toggle_button.is_displayed())
+        light_icon = self.selenium.find_element(
+            By.CSS_SELECTOR, "svg.color-scheme-light"
+        )
+        dark_icon = self.selenium.find_element(By.CSS_SELECTOR, "svg.color-scheme-dark")
 
-        # The browser is set to light mode via Firefox preferences
-        # With light mode system preference, the order is: auto -> dark -> light -> auto
-        # Check that auto initially uses light theme
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "auto")
-        self.assertEqual(toolbar.get_attribute("data-theme"), "light")
+        # The browser is set to light mode via Firefox preferences and the
+        # toolbar follows the page's color scheme.
+        self.assertEqual(
+            light_icon.value_of_css_property("color"), "rgb(255, 255, 255)"
+        )
+        self.assertEqual(dark_icon.value_of_css_property("color"), "rgba(0, 0, 0, 0)")
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return document.documentElement.style.colorScheme"
+            ),
+            "",
+        )
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return getComputedStyle(document.body).backgroundColor"
+            ),
+            "rgb(255, 255, 255)",
+        )
 
-        # The theme changes when user clicks the button
-        toggle_button.click()  # auto -> dark
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "dark")
-        self.assertEqual(toolbar.get_attribute("data-theme"), "dark")
+        # Toggling changes the scheme for the page and the toolbar.
+        toggle_button.click()
+        self.assertEqual(light_icon.value_of_css_property("color"), "rgba(0, 0, 0, 0)")
+        self.assertEqual(dark_icon.value_of_css_property("color"), "rgb(255, 255, 255)")
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return document.documentElement.style.colorScheme"
+            ),
+            "dark",
+        )
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return getComputedStyle(document.body).backgroundColor"
+            ),
+            "rgb(0, 0, 0)",
+        )
 
-        toggle_button.click()  # dark -> light
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "light")
-        self.assertEqual(toolbar.get_attribute("data-theme"), "light")
+        toggle_button.click()
+        self.assertEqual(
+            light_icon.value_of_css_property("color"), "rgb(255, 255, 255)"
+        )
+        self.assertEqual(dark_icon.value_of_css_property("color"), "rgba(0, 0, 0, 0)")
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return document.documentElement.style.colorScheme"
+            ),
+            "light",
+        )
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return getComputedStyle(document.body).backgroundColor"
+            ),
+            "rgb(255, 255, 255)",
+        )
 
-        toggle_button.click()  # light -> auto
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "auto")
-        self.assertEqual(toolbar.get_attribute("data-theme"), "light")
-
-        # Enter the page again to check that user settings is saved
+        # The override is not persisted.
+        toggle_button.click()
         self.get("/regular/basic/")
-        toolbar = self.selenium.find_element(By.ID, "djDebug")
-        self.assertEqual(toolbar.get_attribute("data-user-theme"), "auto")
-        self.assertEqual(toolbar.get_attribute("data-theme"), "light")
+        light_icon = self.selenium.find_element(
+            By.CSS_SELECTOR, "svg.color-scheme-light"
+        )
+        dark_icon = self.selenium.find_element(By.CSS_SELECTOR, "svg.color-scheme-dark")
+        self.assertEqual(
+            light_icon.value_of_css_property("color"), "rgb(255, 255, 255)"
+        )
+        self.assertEqual(dark_icon.value_of_css_property("color"), "rgba(0, 0, 0, 0)")
+        self.assertEqual(
+            self.selenium.execute_script(
+                "return document.documentElement.style.colorScheme"
+            ),
+            "",
+        )
 
     def reset_stored_toolbar_state(self):
         self.get("/regular/basic/")
