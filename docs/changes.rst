@@ -8,6 +8,8 @@ Pending
 * Defined project governance in contribution documentation.
 * Updated the History panel's refresh view to use the ``store`` API directory,
   reducing the number of queries generated when using ``DatabaseStore``.
+* Allowed the ``EDITOR`` setting to be a custom URL template containing
+  ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
 
 9.0.0 (2026-11-23)
 ------------------

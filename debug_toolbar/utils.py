@@ -437,6 +437,9 @@ def get_editor_url(file: str, line: int = 1) -> str | None:
         "vscodium": "vscodium://file/{file}:{line}",
         "windsurf": "windsurf://file/{file}:{line}",
     }
-    template = formats.get(dt_settings.get_config()["EDITOR"])
-    if template:
-        return template.format(file=file, line=line)
+    editor = dt_settings.get_config()["EDITOR"]
+    if template := formats.get(editor, editor):
+        try:
+            return template.format(file=file, line=line)
+        except (IndexError, KeyError, ValueError):
+            return None
