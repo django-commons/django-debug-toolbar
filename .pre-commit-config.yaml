@@ -39,7 +39,8 @@ repos:
     - repo: https://github.com/biomejs/pre-commit
       rev: v2.6.11
       hooks:
-          # Use the same Biome version for migrations and checks.
+          # biomejs/pre-commit has no migrate hook. Redefine biome-ci and
+          # change its command. `migrate` will update biome.json after a rev bump.
           - id: biome-ci
             name: biome migrate
             entry: biome migrate --write
