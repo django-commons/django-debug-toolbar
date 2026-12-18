@@ -204,6 +204,34 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  #djDebugToolbarHandle {
+    position: fixed;
+    transform: translateY(-100%) rotate(-90deg);
+    transform-origin: right bottom;
+    top: 0;
+    right: 0;
+    z-index: 100000000;
+  }
+  #djShowToolBarButton {
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: move;
+    opacity: 0.85;
+    background-color: var(--djdt-accent-color);
+    border-radius: 4px 4px 0 0;
+    &:hover {
+      opacity: 4;
+      cursor: move;
+    }
+    img {
+      display: block;
+      transform: rotate(90deg);
+      width: 50px;
+      height: 50px;
+    }
+  }
   #djDebugToolbar {
     background-color: #111;
     width: 240px;
@@ -313,34 +341,6 @@
         font-style: normal;
         text-decoration: none;
       }
-    }
-  }
-  #djDebugToolbarHandle {
-    position: fixed;
-    transform: translateY(-100%) rotate(-90deg);
-    transform-origin: right bottom;
-    top: 0;
-    right: 0;
-    z-index: 100000000;
-  }
-  #djShowToolBarButton {
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: move;
-    opacity: 0.85;
-    background-color: var(--djdt-accent-color);
-    border-radius: 4px 4px 0 0;
-    &:hover {
-      opacity: 4;
-      cursor: move;
-    }
-    img {
-      display: block;
-      transform: rotate(90deg);
-      width: 50px;
-      height: 50px;
     }
   }
   span {
