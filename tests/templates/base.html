@@ -2,6 +2,12 @@
 <html>
     <head>
         <title>{{ title }}</title>
+        <meta name="color-scheme" content="light dark" />
+        <style>
+            body {
+                background-color: light-dark(white, black);
+            }
+        </style>
         {% block head %}{% endblock %}
     </head>
     <body>

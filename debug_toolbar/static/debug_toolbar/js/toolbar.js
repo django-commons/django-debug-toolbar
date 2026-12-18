@@ -230,31 +230,36 @@ const djdt = {
             djdt.updateOnAjax();
         }
 
-        const prefersDark = globalThis.matchMedia(
-            "(prefers-color-scheme: dark)"
-        ).matches;
-        const themeList = prefersDark
-            ? ["auto", "light", "dark"]
-            : ["auto", "dark", "light"];
+        const documentElement = document.documentElement;
 
-        function setTheme(theme) {
-            djDebug.setAttribute(
-                "data-theme",
-                theme === "auto" ? (prefersDark ? "dark" : "light") : theme
-            );
-            djDebug.setAttribute("data-user-theme", theme);
+        function resolveColorScheme() {
+            const colorSchemeProbe = document.createElement("span");
+            colorSchemeProbe.style.display = "none";
+            colorSchemeProbe.style.color = "light-dark(white, black)";
+            djDebug.append(colorSchemeProbe);
+            const isDarkColorScheme =
+                getComputedStyle(colorSchemeProbe).color === "rgb(0, 0, 0)";
+            colorSchemeProbe.remove();
+            return isDarkColorScheme ? "dark" : "light";
         }
 
-        // Updates the theme using user settings
-        let userTheme = localStorage.getItem("djdt.user-theme") || "auto";
-        setTheme(userTheme);
+        function applyColorScheme(colorScheme) {
+            documentElement.style.colorScheme = colorScheme;
+            const djDebugRoot = document.getElementById("djDebugRoot");
+            if (djDebugRoot) {
+                djDebugRoot.style.colorScheme = colorScheme;
+            }
+            if (document.querySelector(".theme-toggle")) {
+                documentElement.dataset.theme = colorScheme;
+            }
+        }
 
         // Adds the listener to the Theme Toggle Button
-        $$.on(djDebug, "click", "#djToggleThemeButton", () => {
-            const index = themeList.indexOf(userTheme);
-            userTheme = themeList[(index + 1) % themeList.length];
-            localStorage.setItem("djdt.user-theme", userTheme);
-            setTheme(userTheme);
+        $$.on(djDebug, "click", "#djToggleColorSchemeButton", (event) => {
+            event.preventDefault();
+            const nextColorScheme =
+                resolveColorScheme() === "dark" ? "light" : "dark";
+            applyColorScheme(nextColorScheme);
         });
     },
     hidePanels() {
