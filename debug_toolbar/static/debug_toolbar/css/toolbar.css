@@ -173,11 +173,6 @@
     padding: 4px 8px;
     text-align: center;
     text-decoration: none;
-  }
-  &[data-theme="light"] button {
-    box-shadow: 0 -15px 20px -10px rgba(0, 0, 0, 0.15) inset;
-  }
-  button {
     &:hover {
       border-color: var(--djdt-button-hover-border-color);
       cursor: pointer;
@@ -185,6 +180,9 @@
     &:active {
       border: 1px solid #aaa;
     }
+  }
+  &[data-theme="light"] button {
+    box-shadow: 0 -15px 20px -10px rgba(0, 0, 0, 0.15) inset;
   }
   summary {
     cursor: pointer;
