@@ -1245,14 +1245,17 @@ To regenerate:
       font-size: 1em;
       margin: 0 0 1.5em 0;
     }
+    /* biome-ignore lint/style/noDescendingSpecificity: the community panel's lists, not the toolbar's */
     ul {
       list-style-type: disc;
       padding-left: 1.25em;
       margin: 1em 0;
     }
+    /* biome-ignore lint/style/noDescendingSpecificity: the community panel's lists, not the toolbar's */
     li {
       margin: 0.5em 0;
     }
+    /* biome-ignore lint/style/noDescendingSpecificity: the community panel's links, not the toolbar's */
     a {
       font-weight: bold;
       font-size: 1em;
