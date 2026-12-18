@@ -19,7 +19,7 @@
 | debug\_toolbar/models.py                            |       16 |        0 |        2 |        0 |    100% |           |
 | debug\_toolbar/panels/\_\_init\_\_.py               |       95 |        3 |       10 |        2 |     95% |56, 117, 136, 147-\>exit |
 | debug\_toolbar/panels/alerts.py                     |       72 |        0 |       30 |        1 |     99% | 147-\>145 |
-| debug\_toolbar/panels/cache.py                      |      109 |        1 |       32 |        2 |     98% |90-\>exit, 102 |
+| debug\_toolbar/panels/cache.py                      |      111 |        1 |       34 |        2 |     98% |91-\>exit, 103 |
 | debug\_toolbar/panels/community.py                  |        7 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/panels/headers.py                    |       23 |        0 |        2 |        0 |    100% |           |
 | debug\_toolbar/panels/history/\_\_init\_\_.py       |        2 |        0 |        0 |        0 |    100% |           |
@@ -55,7 +55,7 @@
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/utils.py                             |      219 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
 | debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2758** |  **107** |  **678** |   **67** | **95%** |           |
+| **TOTAL**                                           | **2760** |  **107** |  **680** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
