@@ -60,6 +60,7 @@ dev = [
   "pygments",
   "selenium",
   "sqlparse",
+  "testcontainers",           # Database containers in tests/runner.py
   "tox",
   "whitenoise",               # To avoid dealing with static files
 ]
