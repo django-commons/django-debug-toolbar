@@ -394,6 +394,16 @@
       border-bottom: 1px solid var(--djdt-table-border-color);
     }
   }
+  h3 {
+    font-size: 24px;
+    font-weight: normal;
+    line-height: 50px;
+  }
+  h4 {
+    font-size: 20px;
+    font-weight: 400;
+    margin-top: 0.8em;
+  }
   .djDebugPanelTitle {
     position: absolute;
     background-color: var(--djdt-panel-title-background-color);
@@ -448,16 +458,6 @@
     /* border-box keeps the padding inside height: 100% */
     box-sizing: border-box;
     padding: 0 10px 50px 0;
-  }
-  h3 {
-    font-size: 24px;
-    font-weight: normal;
-    line-height: 50px;
-  }
-  h4 {
-    font-size: 20px;
-    font-weight: 400;
-    margin-top: 0.8em;
   }
   .djdt-panelContent {
     table {
