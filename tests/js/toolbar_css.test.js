@@ -29,7 +29,6 @@ describe("djdt.init() in the shadow DOM", () => {
     afterEach(() => {
         document.body.removeChild(host);
         localStorage.removeItem("djdt.show");
-        localStorage.removeItem("djdt.user-theme");
     });
 
     async function init() {

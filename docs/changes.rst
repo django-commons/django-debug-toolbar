@@ -20,6 +20,10 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Refactored the toolbar colors to use CSS ``light-dark()`` and follow the
+  page's ``color-scheme``.
+* Turned the color scheme toggle into a panel row that switches the color
+  scheme for the entire page, including Django admin.
 
 9.0.0 (2026-11-23)
 ------------------
