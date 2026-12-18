@@ -1,115 +1,57 @@
 import os
-import subprocess
-import time
 from contextlib import contextmanager
 
 from django.conf import settings
 from django.db import connections
-from django.db.utils import OperationalError
 from django.test.runner import DiscoverRunner
+from testcontainers.community.mysql import MySqlContainer
+from testcontainers.community.postgres import PostgresContainer
 
 DB_NAME = "debug_toolbar"
 DB_PASSWORD = "debug_toolbar"
-READY_TIMEOUT = 90
-
-VENDOR_CONFIG = {
-    "mysql": {
-        "port": 3306,
-        "user": "root",
-        "env": {
-            "MYSQL_ROOT_PASSWORD": DB_PASSWORD,
-            "MYSQL_DATABASE": DB_NAME,
-        },
-    },
-    "postgresql": {
-        "port": 5432,
-        "user": "debug_toolbar",
-        "env": {
-            "POSTGRES_USER": "debug_toolbar",
-            "POSTGRES_PASSWORD": DB_PASSWORD,
-            "POSTGRES_DB": DB_NAME,
-        },
-    },
-}
 
 
-def _wait_until_ready(alias):
-    connection = connections[alias]
-    deadline = time.monotonic() + READY_TIMEOUT
-    while True:
-        try:
-            connection.ensure_connection()
-        except OperationalError:
-            if time.monotonic() > deadline:
-                raise RuntimeError(
-                    f"Database container did not become ready within {READY_TIMEOUT}s"
-                ) from None
-            time.sleep(0.5)
-        else:
-            connection.close()
-            return
+def _create_container(vendor, image):
+    if vendor == "mysql":
+        # The test runner creates and drops the test database, which needs root.
+        return MySqlContainer(
+            image, username="root", password=DB_PASSWORD, dbname=DB_NAME
+        )
+    if vendor == "postgresql":
+        return PostgresContainer(
+            image, username="debug_toolbar", password=DB_PASSWORD, dbname=DB_NAME
+        )
+    raise ValueError(f"No database container available for {vendor}")
 
 
 @contextmanager
 def database_container(image):
     # Look for databases that need a docker container to run
     aliases = [
-        alias
-        for alias, db in settings.DATABASES.items()
-        if connections[alias].vendor != "sqlite"
+        alias for alias in settings.DATABASES if connections[alias].vendor != "sqlite"
     ]
     if not aliases:
         yield
         return
 
-    vendor = connections[aliases[0]].vendor
-    config = VENDOR_CONFIG[vendor]
-    name = f"django-debug-toolbar-test-{os.getpid()}"
-    env_args = [
-        arg for key, value in config["env"].items() for arg in ("-e", f"{key}={value}")
-    ]
-
-    subprocess.run(
-        [
-            "docker",
-            "run",
-            "--detach",
-            "--name",
-            name,
-            *env_args,
-            "--publish",
-            f"127.0.0.1::{config['port']}",
-            image,
-        ],
-        check=True,
-    )
-    try:
-        port = subprocess.check_output(
-            [
-                "docker",
-                "inspect",
-                name,
-                "--format",
-                f'{{{{(index (index .NetworkSettings.Ports "{config["port"]}/tcp") 0).HostPort}}}}',
-            ],
-            text=True,
-        ).strip()
-
+    # The context manager will wait until the container accepts connections.
+    with _create_container(connections[aliases[0]].vendor, image) as container:
+        host = container.get_container_host_ip()
+        # mysqlclient treats "localhost" as a unix socket.
+        # `DB_IMAGE=mariadb tox -e py314-djmain-mysql` will reproduce the error.
+        if host == "localhost":
+            host = "127.0.0.1"
         for alias in aliases:
             settings.DATABASES[alias].update(
                 {
-                    "NAME": DB_NAME,
-                    "HOST": "127.0.0.1",
-                    "PORT": port,
-                    "USER": config["user"],
-                    "PASSWORD": DB_PASSWORD,
+                    "NAME": container.dbname,
+                    "HOST": host,
+                    "PORT": container.get_exposed_port(container.port),
+                    "USER": container.username,
+                    "PASSWORD": container.password,
                 }
             )
-
-        _wait_until_ready(aliases[0])
         yield
-    finally:
-        subprocess.run(["docker", "rm", "--force", name], check=True)
 
 
 class DockerDatabaseRunner(DiscoverRunner):
