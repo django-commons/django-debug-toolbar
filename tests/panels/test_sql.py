@@ -1006,6 +1006,21 @@ class SQLPanelTestCase(BaseTestCase):
         self.assertNotEqual(queries[0]["similar_color"], queries[3]["similar_color"])
         self.assertNotEqual(queries[0]["duplicate_color"], queries[3]["similar_color"])
 
+    def test_duplicate_grouping_with_named_params(self):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT %(a)s", {"a": 1})
+            cursor.execute("SELECT %(a)s", {"a": 2})
+            cursor.execute("SELECT %(a)s", {"a": 1})
+
+        response = self.panel.process_request(self.request)
+        self.panel.generate_stats(self.request, response)
+
+        queries = self.panel._queries
+        self.assertEqual(len(queries), 3)
+        self.assertEqual(queries[0]["duplicate_count"], 2)
+        self.assertNotIn("duplicate_count", queries[1])
+        self.assertEqual(queries[2]["duplicate_count"], 2)
+
     def test_explain_with_union(self):
         list(User.objects.filter(id__lt=20).union(User.objects.filter(id__gt=10)))
         response = self.panel.process_request(self.request)
