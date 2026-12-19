@@ -36,8 +36,8 @@ def create_webdriver(browser, headless):
 
 
 def example_server():
-    proc = subprocess.Popen(["make", "example"])
-    # `make example` runs a few things before runserver.
+    proc = subprocess.Popen(["just", "example"])
+    # `just example` runs a few things before runserver.
     sleep(2)
     return proc
 

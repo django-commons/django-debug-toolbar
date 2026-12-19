@@ -18,10 +18,11 @@ packages::
 
     $ python -m pip install --group dev
 
-The following command must run from the root directory of Django Debug Toolbar,
+With `just <https://just.systems/man/en/installation.html>`_ installed, run
+the following command from the root directory of Django Debug Toolbar,
 i.e. the directory that contains ``example/``::
 
-    $ make example
+    $ just example
 
 This will create a database, superuser, and run the Django development server.
 The superuser's username will be the same as the current OS user and the

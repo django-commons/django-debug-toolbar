@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Switched the top-level developer commands from Make to just.
+
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
