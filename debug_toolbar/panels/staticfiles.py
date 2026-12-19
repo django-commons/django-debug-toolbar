@@ -89,6 +89,8 @@ class StaticFilesPanel(panels.Panel):
         ) % {"num_used": num_used}
 
     def generate_stats(self, request, response):
+        # Must run first, as it counts the found files in ``self.num_found``.
+        staticfiles_finders = self.get_staticfiles_finders()
         self.record_stats(
             {
                 "num_found": self.num_found,
@@ -96,7 +98,7 @@ class StaticFilesPanel(panels.Panel):
                 "staticfiles": sorted(self.used_paths),
                 "staticfiles_apps": self.get_staticfiles_apps(),
                 "staticfiles_dirs": self.get_staticfiles_dirs(),
-                "staticfiles_finders": self.get_staticfiles_finders(),
+                "staticfiles_finders": staticfiles_finders,
             }
         )
 

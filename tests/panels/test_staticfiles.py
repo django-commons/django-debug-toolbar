@@ -25,6 +25,8 @@ class StaticFilesPanelTestCase(BaseTestCase):
         )
         self.assertEqual(self.panel.get_stats()["num_used"], 0)
         self.assertNotEqual(self.panel.num_found, 0)
+        self.assertEqual(self.panel.get_stats()["num_found"], self.panel.num_found)
+        self.assertIn(f"({self.panel.num_found} found,", self.panel.title)
         expected_apps = ["django.contrib.admin", "debug_toolbar"]
         if settings.USE_GIS:
             expected_apps = ["django.contrib.gis"] + expected_apps
