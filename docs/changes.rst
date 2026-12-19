@@ -7,6 +7,7 @@ Pending
   ``charset`` parameter in the ``Content-Type`` header.
 * Updated the SQL panel to no longer count queries as duplicates when their
   named parameters only differed by value.
+* Fixed the Static files panel always showing 0 found files in its title.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
