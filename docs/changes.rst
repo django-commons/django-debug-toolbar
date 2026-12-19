@@ -5,6 +5,8 @@ Pending
 
 * Fixed the History panel showing no data for JSON requests with a
   ``charset`` parameter in the ``Content-Type`` header.
+* Updated the SQL panel to no longer count queries as duplicates when their
+  named parameters only differed by value.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

@@ -86,7 +86,15 @@ def _similar_query_key(query):
 
 
 def _duplicate_query_key(query):
-    raw_params = () if query["params"] is None else tuple(query["params"])
+    params = query["params"]
+    if params is None:
+        raw_params = ()
+    elif isinstance(params, dict):
+        # Named parameters: iterating a dict yields only its keys, so compare
+        # the items to take the values into account.
+        raw_params = tuple(sorted(params.items()))
+    else:
+        raw_params = tuple(params)
     # repr() avoids problems because of unhashable types
     # (e.g. lists) when used as dictionary keys.
     # https://github.com/django-commons/django-debug-toolbar/issues/1091
