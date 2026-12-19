@@ -24,7 +24,13 @@ class StaticFilesPanelTestCase(BaseTestCase):
             "django.contrib.staticfiles.finders.FileSystemFinder (2 files)", content
         )
         self.assertEqual(self.panel.get_stats()["num_used"], 0)
-        self.assertNotEqual(self.panel.num_found, 0)
+        num_found = sum(
+            len(paths)
+            for paths in self.panel.get_stats()["staticfiles_finders"].values()
+        )
+        self.assertNotEqual(num_found, 0)
+        self.assertEqual(self.panel.get_stats()["num_found"], num_found)
+        self.assertIn(f"({num_found} found,", self.panel.title)
         expected_apps = ["django.contrib.admin", "debug_toolbar"]
         if settings.USE_GIS:
             expected_apps = ["django.contrib.gis"] + expected_apps
