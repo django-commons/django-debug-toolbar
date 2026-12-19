@@ -23,11 +23,14 @@ const djdt = {
                 return;
             }
             event.preventDefault();
-            if (!this.className) {
+            const panelId = this.getAttribute("aria-controls");
+            if (!panelId) {
                 return;
             }
-            const panelId = this.className;
             const current = djDebug.querySelector(`#${panelId}`);
+            if (!current) {
+                return;
+            }
             if ($$.visible(current)) {
                 djdt.hidePanels();
             } else {

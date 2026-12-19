@@ -3,6 +3,7 @@ Change log
 
 Pending
 
+* Fixed panel links failing to open when the page adds CSS classes to them.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

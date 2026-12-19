@@ -62,6 +62,42 @@ describe("djdt.init() in the shadow DOM", () => {
         expect(getComputedStyle(djDebug).display).toBe("block");
     });
 
+    it("opens the panel named by aria-controls even with extra link classes", async () => {
+        djDebug.querySelector("#djDebugPanelList").innerHTML = `
+            <li><a href="#" class="SQLPanel extra" aria-controls="SQLPanel"
+                aria-expanded="false">SQL</a></li>
+        `;
+        djDebug.insertAdjacentHTML(
+            "beforeend",
+            `<div id="SQLPanel" class="djdt-panelContent djdt-hidden">
+                <div class="djDebugPanelContent"><div class="djdt-scroll"></div></div>
+            </div>`
+        );
+        await init();
+
+        const link = djDebug.querySelector("a");
+        const panel = djDebug.querySelector("#SQLPanel");
+        link.click();
+        expect(panel.classList.contains("djdt-hidden")).toBe(false);
+        expect(link.getAttribute("aria-expanded")).toBe("true");
+
+        link.click();
+        expect(panel.classList.contains("djdt-hidden")).toBe(true);
+        expect(link.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("ignores a panel link whose target is missing", async () => {
+        djDebug.querySelector("#djDebugPanelList").innerHTML = `
+            <li><a href="#" class="SQLPanel" aria-controls="SQLPanel"
+                aria-expanded="false">SQL</a></li>
+        `;
+        await init();
+
+        const link = djDebug.querySelector("a");
+        link.click();
+        expect(link.getAttribute("aria-expanded")).toBe("false");
+    });
+
     it("removes hidden at once when no stylesheet is pending", async () => {
         await init();
         expect(djDebug.hidden).toBe(false);
