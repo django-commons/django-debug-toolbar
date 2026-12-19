@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.test.utils import override_settings
 
-from debug_toolbar.panels.profiling import ProfilingPanel
+from debug_toolbar.panels.profiling import FunctionCall, ProfilingPanel
 
 from ..base import BaseTestCase, IntegrationTestCase
 from ..views import listcomp_view, regular_view
@@ -17,6 +17,17 @@ from ..views import listcomp_view, regular_view
 )
 class ProfilingPanelTestCase(BaseTestCase):
     panel_id = ProfilingPanel.panel_id
+
+    @override_settings(BASE_DIR="/work/app")
+    def test_project_directory_boundary(self):
+        for filename, expected in [
+            ("/work/app/views.py", True),
+            ("/work/app-old/views.py", False),
+            ("/work/app/.venv/site-packages/views.py", False),
+        ]:
+            with self.subTest(filename=filename):
+                call = FunctionCall(None, (filename, 1, "view"), stats=(1, 1, 0, 0))
+                self.assertEqual(call.is_project_func(), expected)
 
     def test_regular_view(self):
         self._get_response = lambda request: regular_view(request, "profiling")
