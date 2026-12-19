@@ -16,6 +16,7 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Fixed the example app test failing when the debug toolbar is disabled.
 
 9.0.0 (2026-11-23)
 ------------------
