@@ -3,11 +3,19 @@ Change log
 
 Pending
 
+* Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
 * Defined project governance in contribution documentation.
 * Updated the History panel's refresh view to use the ``store`` API directory,
   reducing the number of queries generated when using ``DatabaseStore``.
+* Added the Tasks panel to the documented default value of
+  ``DEBUG_TOOLBAR_PANELS``.
+* Fixed the Cache panel raising ``TypeError`` when ``cache.get_many()`` is
+  called with a generator or another iterator of keys. The misses of such
+  a call aren't counted, since the call consumes the keys.
+* Refactored the toolbar stylesheet to use CSS nesting and added a
+  ``cssupgrade`` pre-commit hook to keep it current.
 * Documented how the toolbar works with a ``Content-Security-Policy`` header
   in the installation troubleshooting section.
 
