@@ -291,6 +291,18 @@ Path: ``neo4j_panel.Neo4jPanel``
 Trace neo4j rest API calls in your Django application, this also works for
 neo4django and neo4jrestclient, support for py2neo is on its way.
 
+Paymos
+~~~~~~
+
+URL: https://github.com/Paymos-labs/django-debug-toolbar-paymos
+
+Path: ``paymos_debug_toolbar.panels.PaymosPanel``
+
+Inspects outgoing Paymos API requests, HMAC-SHA256 signing headers, incoming
+``X-Webhook-Signature`` verifications, clock skew, and RFC 9457 Problem Details
+errors per Django request with automatic secret redaction.
+`Check out the docs <https://paymos.io/docs/testing>`_.
+
 Pympler
 ~~~~~~~
 
