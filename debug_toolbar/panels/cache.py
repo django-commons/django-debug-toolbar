@@ -119,7 +119,14 @@ class CachePanel(Panel):
     ):
         if name == "get":
             default = kwargs.get("default", args[1] if len(args) > 1 else None)
-            if return_value == default:
+            # Array comparisons can return an array with no single truth value.
+            missed = return_value is default
+            if not missed and default is not None:
+                try:
+                    missed = bool(return_value == default)
+                except (TypeError, ValueError):
+                    pass
+            if missed:
                 self.misses += 1
             else:
                 self.hits += 1
