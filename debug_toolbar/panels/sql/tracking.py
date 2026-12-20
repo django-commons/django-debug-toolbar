@@ -2,6 +2,7 @@ import base64
 import contextlib
 import contextvars
 import datetime
+from collections.abc import Iterator
 from time import perf_counter
 
 import django.test.testcases
@@ -197,11 +198,16 @@ class NormalCursorMixin(DjDTCursorWrapperMixin):
         finally:
             stop_time = perf_counter()
             duration = (stop_time - start_time) * 1000
+            # A one-shot iterator passed to executemany() has been consumed by
+            # the driver, so its params can't be read back.
+            params_consumed = many and isinstance(params, Iterator)
             _params = None
-            with contextlib.suppress(TypeError):
-                # Decode params - binary data will be handled by DebugToolbarJSONEncoder
-                # in store.py when the panel data is serialized
-                _params = self._decode(params)
+            if not params_consumed:
+                with contextlib.suppress(TypeError):
+                    # Decode params - binary data will be handled by
+                    # DebugToolbarJSONEncoder in store.py when the panel data
+                    # is serialized
+                    _params = self._decode(params)
             template_info = get_template_info()
 
             # Sql might be an object (such as psycopg Composed).
@@ -214,7 +220,9 @@ class NormalCursorMixin(DjDTCursorWrapperMixin):
             else:
                 sql = str(sql)
 
-            if many:
+            if params_consumed:
+                display_sql = sql
+            elif many:
                 # params is a sequence of param sequences, but
                 # last_executed_query() expects a flat sequence of scalars, so
                 # it cannot interpolate this. Record the statement as it was
@@ -289,5 +297,4 @@ class NormalCursorMixin(DjDTCursorWrapperMixin):
         return self._record(super().execute, sql, params)
 
     def executemany(self, sql, param_list):
-        param_list = list(param_list)
         return self._record(super().executemany, sql, param_list, many=True)

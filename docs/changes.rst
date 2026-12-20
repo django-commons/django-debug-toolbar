@@ -17,7 +17,8 @@ Pending
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
 * Fixed the SQL panel recording empty SQL for ``executemany()`` calls whose
-  parameters are an iterator.
+  parameters are an iterator. The statement is now recorded without its
+  parameters, and the iterator is passed to the driver unchanged.
 
 9.0.0 (2026-11-23)
 ------------------

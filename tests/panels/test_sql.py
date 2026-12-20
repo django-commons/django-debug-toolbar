@@ -137,7 +137,7 @@ class SQLPanelTestCase(BaseTestCase):
         self.assertNotIn("Executed", self.panel.content)
 
     def test_executemany_with_param_iterator(self):
-        """A one-shot iterator of params is recorded, not left empty."""
+        """A one-shot iterator of params is passed through and its SQL recorded."""
         self.assertEqual(len(self.panel._queries), 0)
 
         with connection.cursor() as cursor:
@@ -149,7 +149,8 @@ class SQLPanelTestCase(BaseTestCase):
         self.assertEqual(len(self.panel._queries), 1)
         query = self.panel._queries[0]
         self.assertTrue(query["many"])
-        self.assertEqual(query["sql"].count("INSERT INTO tests_binary"), 2)
+        self.assertEqual(query["sql"], "INSERT INTO tests_binary (field) VALUES (%s)")
+        self.assertIsNone(query["params"])
         self.assertEqual(Binary.objects.count(), 2)
 
     def test_executemany_with_empty_param_list(self):
