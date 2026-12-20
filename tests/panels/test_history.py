@@ -32,17 +32,18 @@ class HistoryPanelTestCase(BaseTestCase):
         self.assertEqual(data["foo"], "bar")
 
     def test_post_json(self):
-        for data, expected_stats_data in (
-            ({"foo": "bar"}, {"foo": "bar"}),
-            ("", {}),  # Empty JSON
-            ("'", {}),  # Invalid JSON
+        for content_type, data, expected_stats_data in (
+            ("application/json", {"foo": "bar"}, {"foo": "bar"}),
+            ("application/json; charset=UTF-8", {"foo": "bar"}, {"foo": "bar"}),
+            ("application/json", "", {}),  # Empty JSON
+            ("application/json", "'", {}),  # Invalid JSON
         ):
-            with self.subTest(data=data):
+            with self.subTest(content_type=content_type, data=data):
                 self.request = rf.post(
                     "/",
                     data=data,
-                    content_type="application/json",
-                    CONTENT_TYPE="application/json",  # Force django test client to add the content-type even if no data
+                    content_type=content_type,
+                    CONTENT_TYPE=content_type,  # Force django test client to add the content-type even if no data
                 )
                 response = self.panel.process_request(self.request)
                 self.panel.generate_stats(self.request, response)

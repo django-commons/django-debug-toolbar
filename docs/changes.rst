@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Fixed the History panel showing no data for JSON requests with a
+  ``charset`` parameter in the ``Content-Type`` header.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
