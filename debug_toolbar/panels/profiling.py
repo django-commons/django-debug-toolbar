@@ -52,9 +52,7 @@ class FunctionCall:
             # sibling directory such as /work/app-old is not project code
             # when BASE_DIR is /work/app.
             try:
-                is_in_base_dir = (
-                    os.path.commonpath([file_name, base_dir]) == base_dir
-                )
+                is_in_base_dir = os.path.commonpath([file_name, base_dir]) == base_dir
             except ValueError:
                 # Paths on different drives, or one relative and one absolute.
                 is_in_base_dir = False
