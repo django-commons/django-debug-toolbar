@@ -285,32 +285,25 @@ And for Apache:
 Content Security Policy
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-If the browser console shows the toolbar's scripts or stylesheets blocked by
-your Content Security Policy (from :doc:`Django's CSP support
-<django:howto/csp>` or `django-csp`_), fix it in one of two ways.
+The toolbar allows its own scripts under your Content Security Policy (from
+:doc:`Django's CSP support <django:howto/csp>` or `django-csp`_) without
+any setup. When the response has a ``Content-Security-Policy`` or
+``Content-Security-Policy-Report-Only`` header, the middleware adds a hash
+of each toolbar script to it, so you can keep testing your production
+policy.
 
-**Allow the toolbar's files by origin.** Add the origin your static files are
-served from to ``script-src`` and ``style-src``, and your site to
-``connect-src``. With Django's CSP support and static files served by
-``runserver``, that is:
+If the browser console still shows the toolbar blocked, check that:
 
-.. code-block:: python
-
-    from django.utils.csp import CSP
-
-    SECURE_CSP = {
-        "default-src": [CSP.SELF],
-        "script-src": [CSP.SELF],
-        "style-src": [CSP.SELF],
-        "connect-src": [CSP.SELF],
-    }
-
-**Or use the page's nonce.** If your policy relies on nonces, use the nonce in
-your base template, for example with ``{{ csp_nonce }}`` or
-``{% csp_nonce_attr %}`` in Django, or ``{{ request.csp_nonce }}`` in
-django-csp. The toolbar adds the nonce to its tags, but the nonce is only sent
-in the response header when the page uses it, so on a page that doesn't, the
-toolbar is blocked.
+* ``DebugToolbarMiddleware`` comes before the middleware that sets the
+  header in ``MIDDLEWARE``. Otherwise the header is added after the toolbar
+  has run.
+* The policy allows the toolbar's stylesheets, images and fonts, and lets
+  it fetch panel content. Browsers don't accept hashes for stylesheets, so
+  ``style-src`` needs the origin your static files are served from, or a
+  nonce used by the page. With static files served by ``runserver``,
+  ``"default-src": [CSP.SELF]`` covers all of these.
+* The script directive doesn't rely on ``'unsafe-inline'``. Browsers ignore
+  it once a hash is present, so the toolbar leaves such a directive alone.
 
 .. _django-csp: https://github.com/mozilla/django-csp
 

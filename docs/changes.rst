@@ -16,8 +16,9 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
-* Documented how the toolbar works with a ``Content-Security-Policy`` header
-  in the installation troubleshooting section.
+* Added the hashes of the toolbar's scripts to the response's
+  ``Content-Security-Policy`` header, so the toolbar runs under a strict
+  policy without setup, and documented what the policy still needs.
 
 9.0.0 (2026-11-23)
 ------------------
