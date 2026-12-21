@@ -249,5 +249,8 @@ class TemplatesPanel(Panel):
             origin_name = template["template"]["origin_name"]
             if origin_name and origin_name != UNKNOWN_SOURCE:
                 template["template"]["editor_url"] = get_editor_url(origin_name)
-        stats["editor_configured"] = bool(dt_settings.get_config()["EDITOR"])
+        if stats:
+            # A panel that recorded nothing must keep empty stats, or the toolbar
+            # takes it for an enabled one when it reads the stored request back.
+            stats["editor_configured"] = bool(dt_settings.get_config()["EDITOR"])
         return stats
