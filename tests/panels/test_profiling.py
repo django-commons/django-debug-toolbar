@@ -6,10 +6,24 @@ from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.test.utils import override_settings
 
-from debug_toolbar.panels.profiling import ProfilingPanel
+from debug_toolbar.panels.profiling import FunctionCall, ProfilingPanel
 
 from ..base import BaseTestCase, IntegrationTestCase
 from ..views import listcomp_view, regular_view
+
+
+class FunctionCallIsProjectFuncTestCase(unittest.TestCase):
+    def test_file_inside_base_dir_is_project_code(self):
+        call = FunctionCall(None, ("/work/app/views.py", 1, "view"), stats=(1, 1, 0, 0))
+        with override_settings(BASE_DIR="/work/app"):
+            self.assertTrue(call.is_project_func())
+
+    def test_sibling_directory_sharing_the_prefix_is_not_project_code(self):
+        call = FunctionCall(
+            None, ("/work/app-old/views.py", 1, "view"), stats=(1, 1, 0, 0)
+        )
+        with override_settings(BASE_DIR="/work/app"):
+            self.assertFalse(call.is_project_func())
 
 
 @override_settings(
