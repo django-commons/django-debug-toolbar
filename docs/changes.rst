@@ -16,6 +16,8 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
+  project code when its path only shared a prefix with ``BASE_DIR``.
 
 9.0.0 (2026-11-23)
 ------------------
