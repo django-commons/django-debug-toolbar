@@ -220,7 +220,7 @@ Testing against other databases
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Set ``DB_IMAGE`` to have the test runner start a throwaway Docker container
-for the database. Docker must be running. The ``tox`` environment picks the
+for the database. The ``tox`` environment picks the
 matching database driver::
 
     $ DB_IMAGE=postgres:17 tox -e py313-dj52-psycopg3
