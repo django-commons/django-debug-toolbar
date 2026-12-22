@@ -1,8 +1,8 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import TemplateView
 
-from debug_toolbar.toolbar import debug_toolbar_urls
 from example.views import (
     async_db,
     async_db_concurrent,
@@ -55,4 +55,9 @@ urlpatterns = [
     path("tasks/", tasks_view, name="tasks"),
     path("admin/", admin.site.urls),
     path("ajax/increment", increment, name="ajax_increment"),
-] + debug_toolbar_urls()
+]
+
+if settings.ENABLE_DEBUG_TOOLBAR:
+    from debug_toolbar.toolbar import debug_toolbar_urls
+
+    urlpatterns += debug_toolbar_urls()
