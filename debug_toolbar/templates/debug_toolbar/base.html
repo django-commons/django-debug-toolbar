@@ -33,8 +33,12 @@
             <a id="djDocsLink" href="https://django-debug-toolbar.readthedocs.io/en/latest/" target="_blank" rel="noopener" title="{% translate 'Django Debug Toolbar Documentation' %}">{% translate "Docs" %}<svg class="djdt-docs-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M8 3.33333H4C3.26362 3.33333 2.66667 3.93029 2.66667 4.66667V12C2.66667 12.7364 3.26362 13.3333 4 13.3333H11.3333C12.0697 13.3333 12.6667 12.7364 12.6667 12V8M10 2.66667H13.3333M13.3333 2.66667V6M13.3333 2.66667L6.66667 9.33333" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </li>
           <li>
-            <a id="djToggleThemeButton" href="#" title="{% translate 'Toggle Theme' %}">
-              {% translate "Toggle Theme" %} {% include "debug_toolbar/includes/theme_selector.html" %}
+            <a id="djToggleColorSchemeButton" href="#" title="{% translate 'Toggle color scheme' %}">
+              {% include "debug_toolbar/includes/color_scheme_selector.html" %} {% translate "Color scheme" %}<br>
+              <small class="djdt-color-scheme-subtitle">
+                <span class="color-scheme-light">{% translate "Light" %}</span>
+                <span class="color-scheme-dark">{% translate "Dark" %}</span>
+              </small>
             </a>
           </li>
           {% for panel in toolbar.panels %}
