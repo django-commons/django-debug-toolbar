@@ -59,6 +59,7 @@ dev = [
   "pygments",
   "selenium",
   "sqlparse",
+  "testcontainers",           # Database containers in tests/runner.py
   "tox",
   "whitenoise",               # To avoid dealing with static files
 ]
@@ -68,6 +69,9 @@ docs = [
   "sphinxcontrib-spelling",
 ]
 lint = [ "pre-commit" ]
+mysql = [ "mysqlclient" ]
+postgres = [ "psycopg[binary]" ]
+postgres-psycopg2 = [ "psycopg2-binary" ]
 
 [tool.hatch]
 version.source = "code"
