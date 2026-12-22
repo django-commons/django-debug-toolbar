@@ -216,12 +216,15 @@ disabled, run the following::
 
     $ DJANGO_SELENIUM_TESTS= tox
 
+.. _testing-other-databases:
+
 Testing against other databases
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Set ``DB_IMAGE`` to have the test runner start a throwaway Docker container
-for the database. The ``tox`` environment picks the
-matching database driver::
+With `Docker <https://docs.docker.com/get-docker/>`_ or
+`Podman <https://podman.io/docs/installation>`_ running, set ``DB_IMAGE`` to
+have the test runner start a throwaway container for the database. The ``tox``
+environment picks the matching database driver::
 
     $ DB_IMAGE=postgres:17 tox -e py313-dj52-psycopg3
     $ DB_IMAGE=postgis/postgis:17-3.5 tox -e py313-dj52-postgis3
@@ -232,9 +235,9 @@ To use ``make test`` instead::
     $ python -m pip install --group postgres
     $ DB_BACKEND=postgresql DB_IMAGE=postgres:17 make test
     $ python -m pip install --group mysql
-    $ DB_BACKEND=postgresql DB_IMAGE=mariadb:11.8 make test
+    $ DB_BACKEND=mysql DB_IMAGE=mariadb:11.8 make test
 
-If you prefer not to use docker or would like to use a database you manage
+If you prefer not to use a container or would like to use a database you manage
 yourself, leave out ``DB_IMAGE`` and set
 ``DB_HOST``, ``DB_PORT``, ``DB_NAME``, ``DB_USER`` and ``DB_PASSWORD``
 (``tox`` defaults these to a local ``debug_toolbar`` database and user).
