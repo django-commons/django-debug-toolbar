@@ -71,6 +71,7 @@ docs = [
 lint = [ "pre-commit" ]
 mysql = [ "mysqlclient" ]
 postgres = [ "psycopg[binary]" ]
+postgres-psycopg2 = [ "psycopg2-binary" ]
 
 [tool.hatch]
 version.source = "code"
