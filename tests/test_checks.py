@@ -314,3 +314,46 @@ class ChecksTestCase(SimpleTestCase):
         errors = run_checks()
         self.assertEqual(len(errors), 1)
         self.assertEqual(errors[0].id, "debug_toolbar.W008")
+
+    def test_editor_setting(self):
+        valid = [
+            "",
+            None,
+            "vscode",
+            "vscode://vscode-remote/wsl+Ubuntu{file}:{line}",
+            "myeditor://open?file={file}",
+            "myeditor://open?file={file!s}&line={line:d}",
+        ]
+        invalid = [
+            # A typo in a known editor name.
+            "vscod",
+            # A template that never includes the file.
+            "myeditor://open?line={line}",
+            # Placeholders that can't be filled in.
+            "myeditor://open?file={file}&col={column}",
+            "myeditor://open?file={0}",
+            "myeditor://open?file={file.missing}",
+            "myeditor://open?file={file}&line={line[0]}",
+            # A malformed template.
+            "myeditor://open?file={file}&line={line",
+            # Values that aren't strings.
+            123,
+            ["vscode"],
+        ]
+        for editor in valid:
+            with (
+                self.subTest(editor=editor),
+                self.settings(
+                    DEBUG_TOOLBAR_CONFIG={"EDITOR": editor, "IS_RUNNING_TESTS": False}
+                ),
+            ):
+                self.assertEqual(run_checks(), [])
+        for editor in invalid:
+            with (
+                self.subTest(editor=editor),
+                self.settings(
+                    DEBUG_TOOLBAR_CONFIG={"EDITOR": editor, "IS_RUNNING_TESTS": False}
+                ),
+            ):
+                errors = run_checks()
+                self.assertEqual([error.id for error in errors], ["debug_toolbar.E002"])

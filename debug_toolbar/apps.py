@@ -1,5 +1,7 @@
 import inspect
 import mimetypes
+import re
+import string
 
 from django.apps import AppConfig
 from django.conf import settings
@@ -303,4 +305,35 @@ def check_settings(app_configs, **kwargs):
                 id="debug_toolbar.W008",
             )
         )
+    errors.extend(check_editor_setting(dt_settings.get_config()["EDITOR"]))
     return errors
+
+
+def check_editor_setting(editor: object) -> list[Error]:
+    from debug_toolbar.utils import EDITOR_URL_FORMATS
+
+    if not editor or (isinstance(editor, str) and editor in EDITOR_URL_FORMATS):
+        return []
+    error = Error(
+        f"The EDITOR setting {editor!r} is neither a known editor nor a valid "
+        "URL template.",
+        hint=(
+            f"Use one of {', '.join(EDITOR_URL_FORMATS)}, or a URL template "
+            "containing {file} and, optionally, {line}."
+        ),
+        id="debug_toolbar.E002",
+    )
+    if not isinstance(editor, str):
+        return [error]
+    try:
+        fields = {
+            re.split(r"[.\[]", name, maxsplit=1)[0]
+            for _, name, _, _ in string.Formatter().parse(editor)
+            if name is not None
+        }
+        editor.format(file="/path/to/file.py", line=1)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return [error]
+    if "file" not in fields:
+        return [error]
+    return []

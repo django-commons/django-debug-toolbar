@@ -418,28 +418,30 @@ def get_csp_nonce(request) -> str | None:
     return compat.get_nonce(request)
 
 
+EDITOR_URL_FORMATS = {
+    "cursor": "cursor://file/{file}:{line}",
+    "emacs": "emacs://open?url=file://{file}&line={line}",
+    "espresso": "x-espresso://open?filepath={file}&lines={line}",
+    "idea": "idea://open?file={file}&line={line}",
+    "idea-remote": "javascript:(()=>{{let r=new XMLHttpRequest; r.open('get','http://localhost:63342/api/file/?file={file}&line={line}');r.send();}})()",
+    "macvim": "mvim://open/?url=file://{file}&line={line}",
+    "nova": "nova://open?path={file}&line={line}",
+    "pycharm": "pycharm://open?file={file}&line={line}",
+    "pycharm-remote": "javascript:(()=>{{let r=new XMLHttpRequest; r.open('get','http://localhost:63342/api/file/{file}:{line}');r.send();}})()",
+    "sublime": "subl://open?url=file://{file}&line={line}",
+    "vscode": "vscode://file/{file}:{line}",
+    "vscode-insiders": "vscode-insiders://file/{file}:{line}",
+    "vscode-remote": "vscode://vscode-remote/{file}:{line}",
+    "vscode-insiders-remote": "vscode-insiders://vscode-remote/{file}:{line}",
+    "vscodium": "vscodium://file/{file}:{line}",
+    "windsurf": "windsurf://file/{file}:{line}",
+}
+
+
 def get_editor_url(file: str, line: int = 1) -> str | None:
-    formats = {
-        "cursor": "cursor://file/{file}:{line}",
-        "emacs": "emacs://open?url=file://{file}&line={line}",
-        "espresso": "x-espresso://open?filepath={file}&lines={line}",
-        "idea": "idea://open?file={file}&line={line}",
-        "idea-remote": "javascript:(()=>{{let r=new XMLHttpRequest; r.open('get','http://localhost:63342/api/file/?file={file}&line={line}');r.send();}})()",
-        "macvim": "mvim://open/?url=file://{file}&line={line}",
-        "nova": "nova://open?path={file}&line={line}",
-        "pycharm": "pycharm://open?file={file}&line={line}",
-        "pycharm-remote": "javascript:(()=>{{let r=new XMLHttpRequest; r.open('get','http://localhost:63342/api/file/{file}:{line}');r.send();}})()",
-        "sublime": "subl://open?url=file://{file}&line={line}",
-        "vscode": "vscode://file/{file}:{line}",
-        "vscode-insiders": "vscode-insiders://file/{file}:{line}",
-        "vscode-remote": "vscode://vscode-remote/{file}:{line}",
-        "vscode-insiders-remote": "vscode-insiders://vscode-remote/{file}:{line}",
-        "vscodium": "vscodium://file/{file}:{line}",
-        "windsurf": "windsurf://file/{file}:{line}",
-    }
     editor = dt_settings.get_config()["EDITOR"]
-    if template := formats.get(editor, editor):
+    if template := EDITOR_URL_FORMATS.get(editor, editor):
         try:
             return template.format(file=file, line=line)
-        except (IndexError, KeyError, ValueError):
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
             return None

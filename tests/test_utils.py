@@ -215,6 +215,9 @@ class GetEditorUrlTestCase(unittest.TestCase):
             "myeditor://open?file={file}&col={column}": None,
             # A malformed template doesn't raise.
             "myeditor://open?file={file}&line={line": None,
+            # Attribute and index lookups that fail don't raise.
+            "myeditor://open?file={file.missing}": None,
+            "myeditor://open?file={file}&line={line[0]}": None,
             # An empty setting links nothing.
             "": None,
         }

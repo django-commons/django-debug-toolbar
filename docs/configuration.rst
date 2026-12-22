@@ -140,6 +140,9 @@ Toolbar options
           "EDITOR": "vscode://vscode-remote/wsl+Ubuntu{file}:{line}",
       }
 
+  A value that is neither a listed editor nor such a template is reported by
+  the ``debug_toolbar.E002`` system check.
+
 * ``INSERT_BEFORE``
 
   Default: ``'</body>'``
