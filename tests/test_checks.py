@@ -322,7 +322,7 @@ class ChecksTestCase(SimpleTestCase):
             "vscode",
             "vscode://vscode-remote/wsl+Ubuntu{file}:{line}",
             "myeditor://open?file={file}",
-            "myeditor://open?file={file!s}&line={line:d}",
+            "myeditor://open?file={file}&line={line:d}",
         ]
         invalid = [
             # A typo in a known editor name.

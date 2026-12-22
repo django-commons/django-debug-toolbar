@@ -1,7 +1,5 @@
 import inspect
 import mimetypes
-import re
-import string
 
 from django.apps import AppConfig
 from django.conf import settings
@@ -323,17 +321,10 @@ def check_editor_setting(editor: object) -> list[Error]:
         ),
         id="debug_toolbar.E002",
     )
-    if not isinstance(editor, str):
+    if not isinstance(editor, str) or "{file}" not in editor:
         return [error]
     try:
-        fields = {
-            re.split(r"[.\[]", name, maxsplit=1)[0]
-            for _, name, _, _ in string.Formatter().parse(editor)
-            if name is not None
-        }
         editor.format(file="/path/to/file.py", line=1)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
-        return [error]
-    if "file" not in fields:
         return [error]
     return []
