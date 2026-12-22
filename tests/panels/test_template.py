@@ -184,6 +184,10 @@ class TemplatesPanelTestCase(BaseTestCase):
         self.assertNotIn("editor_url", stats["templates"][0]["template"])
         self.assertTrue(stats["editor_configured"])
 
+    def test_get_stats_without_recorded_stats(self):
+        # a disabled panel records nothing and must not look enabled afterwards
+        self.assertEqual(self.panel.get_stats(), {})
+
 
 @override_settings(
     DEBUG=True, DEBUG_TOOLBAR_PANELS=["debug_toolbar.panels.templates.TemplatesPanel"]
