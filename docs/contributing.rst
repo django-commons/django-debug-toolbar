@@ -219,7 +219,7 @@ disabled, run the following::
 .. _testing-other-databases:
 
 Testing against other databases
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 With `Docker <https://docs.docker.com/get-docker/>`_ or
 `Podman <https://podman.io/docs/installation>`_ running, set ``DB_IMAGE`` to
@@ -256,7 +256,7 @@ For MySQL/MariaDB in a ``mysql`` shell::
     mysql> GRANT ALL PRIVILEGES ON test_debug_toolbar.* TO 'debug_toolbar'@'localhost';
 
 JavaScript tests
-~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^
 
 The toolbar also ships a JavaScript test suite that runs in a real browser
 with `Vitest <https://vitest.dev/>`_ and
