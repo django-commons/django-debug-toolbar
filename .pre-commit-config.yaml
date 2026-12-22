@@ -22,6 +22,10 @@ repos:
       rev: 1.33.0
       hooks:
           - id: django-upgrade
+    - repo: https://github.com/codingjoe/cssupgrade
+      rev: 2026.2.1
+      hooks:
+          - id: cssupgrade
     - repo: https://github.com/codingjoe/esupgrade
       rev: 2026.1.3
       hooks:
@@ -37,12 +41,21 @@ repos:
           - id: rst-backticks
           - id: rst-directive-colons
     - repo: https://github.com/biomejs/pre-commit
-      rev: v2.6.10
+      rev: v2.6.11
       hooks:
+          # biomejs/pre-commit has no migrate hook. Redefine biome-ci and
+          # change its command. `migrate` will update biome.json after a rev bump.
+          - id: biome-ci
+            name: biome migrate
+            entry: biome migrate --write
+            files: ^(\.pre-commit-config\.yaml|biome\.json)$
+            pass_filenames: false
           - id: biome-check
+            # Format the migrated config even when only the hook revision changed.
+            args: [biome.json]
             verbose: true
     - repo: https://github.com/astral-sh/ruff-pre-commit
-      rev: "v0.17.6"
+      rev: "v0.17.7"
       hooks:
           - id: ruff
             args: [--fix, --exit-non-zero-on-fix]

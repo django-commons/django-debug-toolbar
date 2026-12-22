@@ -13,6 +13,9 @@ charset = utf-8
 [*.html]
 indent_size = 2
 
+[*.css]
+indent_size = 2
+
 [Makefile]
 indent_style = tab
 
