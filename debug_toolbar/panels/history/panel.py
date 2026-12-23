@@ -77,11 +77,7 @@ class HistoryPanel(Panel):
                 data = request.POST.copy()
             # GraphQL tends to not be populated in POST. If the request seems
             # empty, check if it's a JSON request.
-            if (
-                not data
-                and request.body
-                and request.headers.get("content-type") == "application/json"
-            ):
+            if not data and request.body and request.content_type == "application/json":
                 with contextlib.suppress(ValueError):
                     data = json.loads(request.body)
 
