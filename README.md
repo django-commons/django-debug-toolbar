@@ -7,7 +7,7 @@
 | debug\_toolbar/\_\_init\_\_.py                      |        5 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/\_compat.py                          |       18 |        5 |        6 |        1 |     75% |  5-12, 36 |
 | debug\_toolbar/\_stubs.py                           |       18 |        0 |        0 |        0 |    100% |           |
-| debug\_toolbar/apps.py                              |      111 |        4 |       40 |        2 |     96% |150, 187-188, 254 |
+| debug\_toolbar/apps.py                              |      124 |        4 |       44 |        2 |     96% |150, 187-188, 254 |
 | debug\_toolbar/decorators.py                        |       28 |        0 |        6 |        0 |    100% |           |
 | debug\_toolbar/forms.py                             |       24 |        0 |        2 |        0 |    100% |           |
 | debug\_toolbar/management/\_\_init\_\_.py           |        0 |        0 |        0 |        0 |    100% |           |
@@ -53,9 +53,9 @@
 | debug\_toolbar/templatetags/debug\_toolbar.py       |       27 |        3 |        8 |        4 |     80% |15, 29, 31, 34-\>36 |
 | debug\_toolbar/toolbar.py                           |      150 |        5 |       38 |        1 |     96% |119-127, 174-\>186, 226 |
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
-| debug\_toolbar/utils.py                             |      219 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
+| debug\_toolbar/utils.py                             |      222 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
 | debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2760** |  **107** |  **680** |   **67** | **95%** |           |
+| **TOTAL**                                           | **2776** |  **107** |  **684** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
