@@ -16,6 +16,8 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Improved the performance of the Cache panel by rendering stack traces when
+  the panel is opened instead of on every cache call.
 
 9.0.0 (2026-11-23)
 ------------------

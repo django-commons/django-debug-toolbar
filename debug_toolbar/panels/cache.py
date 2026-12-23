@@ -5,6 +5,7 @@ from time import perf_counter
 from asgiref.local import Local
 from django.conf import settings
 from django.core.cache import CacheHandler, caches
+from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from debug_toolbar.panels import Panel
@@ -144,7 +145,7 @@ class CachePanel(Panel):
                 "name": name,
                 "args": args,
                 "kwargs": kwargs,
-                "trace": render_stacktrace(trace),
+                "trace": trace,
                 "template_info": template_info,
                 "backend": backend,
             }
@@ -200,6 +201,15 @@ class CachePanel(Panel):
             "Cache calls from %(count)d backends",
             count,
         ) % {"count": count}
+
+    @property
+    def content(self):
+        stats = self.get_stats()
+        calls = [
+            {**call, "trace": render_stacktrace(call["trace"])}
+            for call in stats.get("calls", [])
+        ]
+        return render_to_string(self.template, {**stats, "calls": calls})
 
     def enable_instrumentation(self):
         # Monkey patch all open cache connections.  Django maintains cache connections
