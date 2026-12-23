@@ -5,6 +5,7 @@ from os.path import join, normpath
 
 from django.contrib.staticfiles import finders, storage
 from django.dispatch import Signal
+from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from debug_toolbar import panels
@@ -41,17 +42,10 @@ class StaticFilesPanel(panels.Panel):
     name = "Static files"
     template = "debug_toolbar/panels/staticfiles.html"
 
-    @property
-    def title(self):
-        stats = self.get_stats()
-        return _("Static files (%(num_found)s found, %(num_used)s used)") % {
-            "num_found": stats.get("num_found"),
-            "num_used": stats.get("num_used"),
-        }
+    title = _("Static files")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.num_found = 0
         self.used_paths = set()
         self.request_id = str(uuid.uuid4())
 
@@ -91,14 +85,21 @@ class StaticFilesPanel(panels.Panel):
     def generate_stats(self, request, response):
         self.record_stats(
             {
-                "num_found": self.num_found,
                 "num_used": len(self.used_paths),
                 "staticfiles": sorted(self.used_paths),
                 "staticfiles_apps": self.get_staticfiles_apps(),
                 "staticfiles_dirs": self.get_staticfiles_dirs(),
-                "staticfiles_finders": self.get_staticfiles_finders(),
             }
         )
+
+    @property
+    def content(self):
+        stats = self.get_stats()
+        if stats:
+            # Listing all available files is slow in projects with many static
+            # files, so only do it when the panel is opened.
+            stats = {**stats, "staticfiles_finders": self.get_staticfiles_finders()}
+        return render_to_string(self.template, stats)
 
     def get_staticfiles_finders(self):
         """
@@ -119,7 +120,6 @@ class StaticFilesPanel(panels.Panel):
                     real_path = finder_storage.path(path)
                     payload = (prefixed_path, real_path)
                     finders_mapping.setdefault(finder_path, []).append(payload)
-                    self.num_found += 1
             except OSError:
                 # This error should be captured and presented as a part of run_checks.
                 pass
