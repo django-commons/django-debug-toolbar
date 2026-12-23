@@ -16,6 +16,9 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Fixed the SQL panel's Select and Explain actions applying ``INSERT``,
+  ``UPDATE`` and ``DELETE`` statements a second time. The query now runs in a
+  transaction which is rolled back.
 
 9.0.0 (2026-11-23)
 ------------------
