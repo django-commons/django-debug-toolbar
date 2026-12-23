@@ -16,6 +16,9 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Improved the performance of the Static files panel by listing the available
+  files when the panel is opened instead of during every request. The number of
+  found files isn't part of the panel's title anymore.
 
 9.0.0 (2026-11-23)
 ------------------
