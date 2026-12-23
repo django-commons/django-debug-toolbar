@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Documented how to show the toolbar on demand with a cookie during local
+  development.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
