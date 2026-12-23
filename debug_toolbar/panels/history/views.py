@@ -53,7 +53,6 @@ def history_refresh(
     if form.is_valid():
         requests: list[dict[str, str]] = []
         store = get_store()
-        # Convert to list to handle mutations happening in parallel
         for request_id in store.request_ids():
             requests.append(
                 {
