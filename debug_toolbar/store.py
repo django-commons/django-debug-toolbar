@@ -118,7 +118,8 @@ class MemoryStore(BaseStore):
     @classmethod
     def request_ids(cls) -> Iterable:
         """The stored request ids"""
-        return cls._request_ids
+        # Copy the ids, other threads can add requests while a caller iterates.
+        return list(cls._request_ids)
 
     @classmethod
     def exists(cls, request_id: str) -> bool:

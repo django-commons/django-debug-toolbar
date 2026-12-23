@@ -198,6 +198,12 @@ class CommonStoreTestsMixin:
         panels = dict(self.store.panels(missing_id))
         self.assertEqual(panels, {})
 
+    def test_request_ids_while_adding_a_request(self):
+        self.store.set(self._get_request_id("foo"))
+        for _ in self.store.request_ids():
+            self.store.set(self._get_request_id("bar"))
+        self.assertEqual(len(self.store.request_ids()), 2)
+
 
 class MemoryStoreTestCase(CommonStoreTestsMixin, TestCase):
     @classmethod
