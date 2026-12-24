@@ -245,6 +245,8 @@ class TemplatesPanel(Panel):
 
     def get_stats(self):
         stats = super().get_stats()
+        if not stats:
+            return stats
         for template in stats.get("templates", []):
             origin_name = template["template"]["origin_name"]
             if origin_name and origin_name != UNKNOWN_SOURCE:

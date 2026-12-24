@@ -184,6 +184,14 @@ class TemplatesPanelTestCase(BaseTestCase):
         self.assertNotIn("editor_url", stats["templates"][0]["template"])
         self.assertTrue(stats["editor_configured"])
 
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={"EDITOR": "vscode"},
+    )
+    def test_get_stats_empty_when_no_stats_recorded(self):
+        self.assertEqual(self.panel.get_stats(), {})
+        self.panel.from_store = True
+        self.assertFalse(self.panel.enabled)
+
 
 @override_settings(
     DEBUG=True, DEBUG_TOOLBAR_PANELS=["debug_toolbar.panels.templates.TemplatesPanel"]
