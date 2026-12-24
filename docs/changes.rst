@@ -27,6 +27,8 @@ Pending
   reported by the new ``debug_toolbar.E002`` system check.
 * Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
   project code when its path only shared a prefix with ``BASE_DIR``.
+* Fixed the ``render_panel`` view raising an exception when the requested
+  panel isn't in the stored toolbar.
 
 9.0.0 (2026-11-23)
 ------------------
