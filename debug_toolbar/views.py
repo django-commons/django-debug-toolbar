@@ -8,23 +8,28 @@ from debug_toolbar.panels import Panel
 from debug_toolbar.toolbar import DebugToolbar, StoredDebugToolbar
 
 
+def _get_stored_panel(request_id: str, panel_id: str) -> Panel | None:
+    toolbar: StoredDebugToolbar | None = DebugToolbar.fetch(request_id, panel_id)
+    if toolbar is None:
+        return None
+    try:
+        return toolbar.get_panel_by_id(panel_id)
+    except KeyError:
+        # The panel may have been removed from DEBUG_TOOLBAR_PANELS after the
+        # request was stored.
+        return None
+
+
 @login_not_required
 @require_show_toolbar
 @render_with_toolbar_language
 def render_panel(request: HttpRequest) -> JsonResponse:
     """Render the contents of a panel"""
-    toolbar: StoredDebugToolbar | None = DebugToolbar.fetch(
-        request.GET["request_id"], request.GET["panel_id"]
+    panel = _get_stored_panel(request.GET["request_id"], request.GET["panel_id"])
+    if panel is not None:
+        return JsonResponse({"content": panel.content, "scripts": panel.scripts})
+
+    message = _(
+        "Data for this panel isn't available anymore. Please reload the page and retry."
     )
-    if toolbar is None:
-        content = _(
-            "Data for this panel isn't available anymore. "
-            "Please reload the page and retry."
-        )
-        content = f"<p>{escape(content)}</p>"
-        scripts = []
-    else:
-        panel: Panel = toolbar.get_panel_by_id(request.GET["panel_id"])
-        content = panel.content
-        scripts = panel.scripts
-    return JsonResponse({"content": content, "scripts": scripts})
+    return JsonResponse({"content": f"<p>{escape(message)}</p>", "scripts": []})
