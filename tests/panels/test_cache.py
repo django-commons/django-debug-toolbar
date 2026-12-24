@@ -5,6 +5,16 @@ from debug_toolbar.panels.cache import CachePanel
 from ..base import BaseTestCase
 
 
+class ArrayLike:
+    """Like a NumPy array, equality is elementwise and has no truth value."""
+
+    def __eq__(self, other):
+        return self
+
+    def __bool__(self):
+        raise ValueError("Ambiguous truth value")
+
+
 class CachePanelTestCase(BaseTestCase):
     panel_id = CachePanel.panel_id
 
@@ -72,6 +82,15 @@ class CachePanelTestCase(BaseTestCase):
         self.assertEqual(cache.cache.get("bar", "baz"), "baz")
         self.assertEqual(self.panel.misses, 4)
         self.assertEqual(self.panel.hits, 0)
+
+    def test_get_with_array_values(self):
+        cache.cache.set("array", ArrayLike())
+        self.assertIsInstance(cache.cache.get("array"), ArrayLike)
+        default = ArrayLike()
+        self.assertIsInstance(cache.cache.get("array", default), ArrayLike)
+        self.assertIs(cache.cache.get("missing", default), default)
+        self.assertEqual(self.panel.hits, 2)
+        self.assertEqual(self.panel.misses, 1)
 
     def test_get_with_args(self):
         """
