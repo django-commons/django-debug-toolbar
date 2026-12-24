@@ -414,6 +414,36 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
             )
             self.assertEqual(response.status_code, 404)
 
+    def test_render_panel_without_parameters(self):
+        url = "/__debug__/render_panel/"
+        request_id = toolbar_request_id()
+        for data in (
+            {},
+            {"request_id": request_id},
+            {"panel_id": VersionsPanel.panel_id},
+            {"request_id": "", "panel_id": VersionsPanel.panel_id},
+        ):
+            with self.subTest(data=data):
+                response = self.client.get(url, data)
+                self.assertEqual(response.status_code, 400)
+
+    def test_render_panel_unknown_panel(self):
+        """
+        A panel that isn't in the stored toolbar, such as one removed from
+        DEBUG_TOOLBAR_PANELS after the request was stored, renders the same
+        message as a request that is no longer stored.
+        """
+        request_id = toolbar_request_id()
+        get_store().save_panel(
+            request_id, VersionsPanel.panel_id, {"value": "Test data"}
+        )
+        data = {"request_id": request_id, "panel_id": "NonExistentPanel"}
+
+        response = self.client.get("/__debug__/render_panel/", data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("available anymore", response.json()["content"])
+
     def test_middleware_render_toolbar_json(self):
         """Verify the toolbar is rendered and data is stored for a json request."""
         store = get_store()
