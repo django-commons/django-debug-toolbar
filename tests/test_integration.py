@@ -5,6 +5,7 @@ import warnings
 from unittest.mock import patch
 
 import html5lib
+from django.contrib.auth.models import User
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core import signing
 from django.core.cache import cache
@@ -621,6 +622,29 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 200)
+
+    def test_sql_actions_do_not_repeat_writes(self):
+        """
+        Select and Explain run the recorded query again, but don't keep changes.
+        """
+        user = User.objects.create(username="user", first_name="x")
+        self.client.get("/execute_update_sql/")
+        request_id = list(get_store().request_ids())[-1]
+        toolbar = DebugToolbar.fetch(request_id, SQLPanel.panel_id)
+        panel = toolbar.get_panel_by_id(SQLPanel.panel_id)
+        djdt_query_id = panel.get_stats()["queries"][-1]["djdt_query_id"]
+        data = {
+            "signed": SignedDataForm.sign(
+                {"request_id": request_id, "djdt_query_id": djdt_query_id}
+            )
+        }
+
+        for action in ["sql_select", "sql_explain"]:
+            with self.subTest(action):
+                response = self.client.post(f"/__debug__/{action}/", data)
+                self.assertEqual(response.status_code, 200)
+                user.refresh_from_db()
+                self.assertEqual(user.first_name, "xx")
 
     def test_sql_explain_unsupported(self):
         """

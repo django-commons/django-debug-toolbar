@@ -1,8 +1,8 @@
-from functools import cached_property
+from contextlib import contextmanager
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db import connections
+from django.db import connections, transaction
 from django.utils.translation import gettext_lazy as _
 
 from debug_toolbar.panels.sql.utils import reformat_sql
@@ -62,12 +62,15 @@ class SQLSelectForm(forms.Form):
         sql = query["raw_sql"]
         params = query["params"]
         many = query["many"]
-        with self.cursor as cursor:
+        with self.rollback_cursor() as cursor:
             if many:
                 cursor.executemany(sql, params)
                 result, headers = [], []
             else:
                 cursor.execute(sql, params)
+                if cursor.description is None:
+                    # The statement doesn't return rows, e.g. a plain UPDATE.
+                    return [], []
                 headers = [d[0] for d in cursor.description]
                 result = [self._render_row(row) for row in cursor.fetchall()]
             return result, headers
@@ -77,7 +80,7 @@ class SQLSelectForm(forms.Form):
         sql = query["raw_sql"]
         params = query["params"]
         vendor = query["vendor"]
-        with self.cursor as cursor:
+        with self.rollback_cursor() as cursor:
             if vendor == "sqlite":
                 # SQLite's EXPLAIN dumps the low-level opcodes generated for a query;
                 # EXPLAIN QUERY PLAN dumps a more human-readable summary
@@ -95,7 +98,7 @@ class SQLSelectForm(forms.Form):
         query = self.cleaned_data["query"]
         sql = query["raw_sql"]
         params = query["params"]
-        with self.cursor as cursor:
+        with self.rollback_cursor() as cursor:
             cursor.execute("SET PROFILING=1")  # Enable profiling
             cursor.execute(sql, params)  # Execute SELECT
             cursor.execute("SET PROFILING=0")  # Disable profiling
@@ -124,6 +127,15 @@ class SQLSelectForm(forms.Form):
     def connection(self):
         return connections[self.cleaned_data["query"]["alias"]]
 
-    @cached_property
-    def cursor(self):
-        return self.connection.cursor()
+    @contextmanager
+    def rollback_cursor(self):
+        """
+        Return a cursor whose changes are rolled back.
+
+        The recorded query can be a write, and running it again (PostgreSQL's
+        EXPLAIN ANALYZE does that too) must not change the data.
+        """
+        alias = self.cleaned_data["query"]["alias"]
+        with transaction.atomic(using=alias), self.connection.cursor() as cursor:
+            yield cursor
+            transaction.set_rollback(True, using=alias)
