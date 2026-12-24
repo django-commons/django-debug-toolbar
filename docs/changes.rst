@@ -3,6 +3,7 @@ Change log
 
 Pending
 
+* Included inherited and included Jinja2 templates in the Templates panel.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

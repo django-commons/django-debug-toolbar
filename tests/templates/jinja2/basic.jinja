@@ -3,4 +3,5 @@
 {% block content %}
 Test for {{ title }} (Jinja)
 {% for i in range(10) %}{{ i }}{% endfor %} {# Jinja2 supports range(), Django templates do not #}
+{% if title == "with-include" %}{% include "included.jinja" %}{% endif %}
 {% endblock content %}
