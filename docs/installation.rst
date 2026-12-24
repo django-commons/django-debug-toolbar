@@ -282,6 +282,31 @@ And for Apache:
 .. _CORS errors: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS/Errors/CORSMissingAllowOrigin
 .. _Access-Control-Allow-Origin header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin
 
+Content Security Policy
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The toolbar allows its own scripts under your Content Security Policy (from
+:doc:`Django's CSP support <django:howto/csp>` or `django-csp`_) without
+any setup. When the response has a ``Content-Security-Policy`` or
+``Content-Security-Policy-Report-Only`` header, the middleware adds a hash
+of each toolbar script to it, so you can keep testing your production
+policy.
+
+If the browser console still shows the toolbar blocked, check that:
+
+* ``DebugToolbarMiddleware`` comes before the middleware that sets the
+  header in ``MIDDLEWARE``. Otherwise the header is added after the toolbar
+  has run.
+* The policy allows the toolbar's stylesheets, images and fonts, and lets
+  it fetch panel content. Browsers don't accept hashes for stylesheets, so
+  ``style-src`` needs the origin your static files are served from, or a
+  nonce used by the page. With static files served by ``runserver``,
+  ``"default-src": [CSP.SELF]`` covers all of these.
+* The script directive doesn't rely on ``'unsafe-inline'``. Browsers ignore
+  it once a hash is present, so the toolbar leaves such a directive alone.
+
+.. _django-csp: https://github.com/mozilla/django-csp
+
 Django Channels & Async
 ^^^^^^^^^^^^^^^^^^^^^^^
 

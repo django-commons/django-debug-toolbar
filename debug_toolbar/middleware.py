@@ -17,7 +17,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.utils.module_loading import import_string
 
-from debug_toolbar import settings as dt_settings
+from debug_toolbar import csp, settings as dt_settings
 from debug_toolbar._stubs import GetResponse
 from debug_toolbar.panels import Panel
 from debug_toolbar.toolbar import DebugToolbar
@@ -199,6 +199,11 @@ class DebugToolbarMiddleware:
             panel.generate_stats(request, response)
             panel.generate_server_timing(request, response)
 
+        # Let the toolbar's scripts run under the page's Content Security
+        # Policy, without changes to the project's settings.
+        if csp.has_policy(response):
+            toolbar.csp_import_map = csp.import_map()
+
         # Always render the toolbar for the history panel, even if it is not
         # included in the response.
         rendered = toolbar.render_toolbar()
@@ -219,6 +224,8 @@ class DebugToolbarMiddleware:
         bits = re.split(pattern, content, flags=re.IGNORECASE)
         if len(bits) > 1:
             bits[-2] += rendered
+            if toolbar.csp_import_map:
+                csp.update_response(response)
             response.content = insert_before.join(bits)
             if "Content-Length" in response:
                 response["Content-Length"] = len(response.content)

@@ -56,6 +56,8 @@ class DebugToolbar:
         self.stats = {}
         self.server_timing_stats = {}
         self.request_id = request_id
+        # Set by the middleware when the response has a Content Security Policy.
+        self.csp_import_map: str | None = None
         self.init_store()
         self._created.send(request, toolbar=self)
 

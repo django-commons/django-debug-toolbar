@@ -20,6 +20,9 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Added the hashes of the toolbar's scripts to the response's
+  ``Content-Security-Policy`` header, so the toolbar runs under a strict
+  policy without setup, and documented what the policy still needs.
 
 9.0.0 (2026-11-23)
 ------------------
