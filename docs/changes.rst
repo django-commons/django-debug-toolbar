@@ -20,6 +20,11 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Fixed the ``render_panel`` view raising an exception for a panel that isn't
+  in the stored toolbar, such as one removed from ``DEBUG_TOOLBAR_PANELS``
+  after the request was stored, and for a request without ``request_id`` or
+  ``panel_id``. It now shows the panel's "isn't available anymore" message,
+  or returns a 400 response for the missing parameters.
 
 9.0.0 (2026-11-23)
 ------------------
