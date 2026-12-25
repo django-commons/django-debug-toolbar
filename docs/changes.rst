@@ -16,6 +16,8 @@ Pending
   a call aren't counted, since the call consumes the keys.
 * Refactored the toolbar stylesheet to use CSS nesting and added a
   ``cssupgrade`` pre-commit hook to keep it current.
+* Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
+  project code when its path only shared a prefix with ``BASE_DIR``.
 * Allowed the ``EDITOR`` setting to be a custom URL template containing
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
