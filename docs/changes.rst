@@ -18,6 +18,10 @@ Pending
   ``cssupgrade`` pre-commit hook to keep it current.
 * Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
   project code when its path only shared a prefix with ``BASE_DIR``.
+* Allowed the ``EDITOR`` setting to be a custom URL template containing
+  ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
+  An ``EDITOR`` value that is neither a known editor nor a valid template is
+  reported by the new ``debug_toolbar.E002`` system check.
 
 9.0.0 (2026-11-23)
 ------------------
