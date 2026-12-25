@@ -3,6 +3,7 @@ Change log
 
 Pending
 
+* Fixed the Static files panel always showing 0 found files in its title.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

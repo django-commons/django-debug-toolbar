@@ -51,7 +51,6 @@ class StaticFilesPanel(panels.Panel):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.num_found = 0
         self.used_paths = set()
         self.request_id = str(uuid.uuid4())
 
@@ -89,14 +88,15 @@ class StaticFilesPanel(panels.Panel):
         ) % {"num_used": num_used}
 
     def generate_stats(self, request, response):
+        staticfiles_finders = self.get_staticfiles_finders()
         self.record_stats(
             {
-                "num_found": self.num_found,
+                "num_found": sum(len(paths) for paths in staticfiles_finders.values()),
                 "num_used": len(self.used_paths),
                 "staticfiles": sorted(self.used_paths),
                 "staticfiles_apps": self.get_staticfiles_apps(),
                 "staticfiles_dirs": self.get_staticfiles_dirs(),
-                "staticfiles_finders": self.get_staticfiles_finders(),
+                "staticfiles_finders": staticfiles_finders,
             }
         )
 
@@ -119,7 +119,6 @@ class StaticFilesPanel(panels.Panel):
                     real_path = finder_storage.path(path)
                     payload = (prefixed_path, real_path)
                     finders_mapping.setdefault(finder_path, []).append(payload)
-                    self.num_found += 1
             except OSError:
                 # This error should be captured and presented as a part of run_checks.
                 pass
