@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Fixed the Profiling panel treating sibling directories whose names start
+  with the project directory name as project code.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
