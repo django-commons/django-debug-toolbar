@@ -24,6 +24,19 @@ Pending
 9.0.0 (2026-11-23)
 ------------------
 
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+* Replaced ``PROFILER_THRESHOLD_RATIO`` with
+  ``PROFILER_CAPTURE_THRESHOLD`` to allow more accurate profiling
+  results.
+* ``Panel.get_headers()`` now returns a ``PanelHeaders`` instance with
+  separate ``append`` and ``update`` dictionaries instead of a ``dict``.
+  Third-party panels overriding it need to be updated.
+
+Other changes
+^^^^^^^^^^^^^
+
 * Added bottom padding to main panel so the last items on the page (usually
   table rows) are not stuck to the bottom of the screen while scrolling.
 * Clarified in the contributing documentation that developer tooling may
@@ -56,9 +69,6 @@ Pending
   ``dict.items()``.
 * Fixed the toolbar overwriting a ``Server-Timing`` header set by the view.
   The toolbar's timings are now appended to the existing value.
-* ``Panel.get_headers()`` now returns a ``PanelHeaders`` instance with
-  separate ``append`` and ``update`` dictionaries instead of a ``dict``.
-  Third-party panels overriding it need to be updated.
 * Fixed the SQL panel's Explain action returning a 500 on databases that
   don't support ``EXPLAIN``. It now shows an error instead.
 * Added open in editor functionality to templates panel using ``EDITOR``
@@ -66,9 +76,6 @@ Pending
 * Improved the Alerts panel's warning for forms missing
   ``enctype="multipart/form-data"`` to identify forms without an ``id``
   by their ``class``, ``name`` and ``action`` attributes.
-* Replaced ``PROFILER_THRESHOLD_RATIO`` with
-  ``PROFILER_CAPTURE_THRESHOLD`` to allow more accurate profiling
-  results.
 * Adds a ``ProfilingPanel.include_in_func_list()`` to allow developers to
   customize the logic on what functions are included in the stats results.
 * Replaced the deprecated ``django.utils.functional.cached_property`` with
