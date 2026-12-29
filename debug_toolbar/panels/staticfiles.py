@@ -2,6 +2,7 @@ import contextlib
 import uuid
 from contextvars import ContextVar
 from os.path import join, normpath
+from pathlib import PurePath
 
 from django.contrib.staticfiles import finders, storage
 from django.dispatch import Signal
@@ -18,6 +19,7 @@ record_static_file_signal = Signal()
 class URLMixin:
     def url(self, path, *args, **kwargs):
         url = super().url(path, *args, **kwargs)
+        name = path.as_posix() if isinstance(path, PurePath) else str(path)
         with contextlib.suppress(LookupError):
             # For LookupError:
             # The ContextVar wasn't set yet. Since the toolbar wasn't properly
@@ -26,7 +28,7 @@ class URLMixin:
             request_id = request_id_context_var.get()
             record_static_file_signal.send(
                 sender=self,
-                staticfile=(str(path), url, finders.find(str(path))),
+                staticfile=(name, url, finders.find(name)),
                 request_id=request_id,
             )
         return url

@@ -20,6 +20,8 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Fixed the static files panel counting the same file twice on Windows when
+  it is referenced both as a ``Path`` and as a string.
 
 9.0.0 (2026-11-23)
 ------------------
