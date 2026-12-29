@@ -230,31 +230,48 @@ const djdt = {
             djdt.updateOnAjax();
         }
 
-        const prefersDark = globalThis.matchMedia(
-            "(prefers-color-scheme: dark)"
-        ).matches;
-        const themeList = prefersDark
-            ? ["auto", "light", "dark"]
-            : ["auto", "dark", "light"];
+        const documentElement = document.documentElement;
 
-        function setTheme(theme) {
-            djDebug.setAttribute(
-                "data-theme",
-                theme === "auto" ? (prefersDark ? "dark" : "light") : theme
-            );
-            djDebug.setAttribute("data-user-theme", theme);
+        /**
+         * Return the color scheme currently used by the page.
+         *
+         * @returns {"light" | "dark"}
+         */
+        function resolveColorScheme() {
+            return getComputedStyle(
+                djDebug.querySelector(
+                    ".djdt-color-scheme-icons svg.color-scheme-dark"
+                )
+            ).color === "rgb(255, 255, 255)"
+                ? "dark"
+                : "light";
         }
 
-        // Updates the theme using user settings
-        let userTheme = localStorage.getItem("djdt.user-theme") || "auto";
-        setTheme(userTheme);
+        /**
+         * Set the color scheme for the page and toolbar.
+         *
+         * On Django admin pages this also switches the admin theme for the
+         * current page.
+         *
+         * @param {"light" | "dark"} colorScheme
+         */
+        function applyColorScheme(colorScheme) {
+            documentElement.style.colorScheme = colorScheme;
+            const djDebugRoot = document.getElementById("djDebugRoot");
+            if (djDebugRoot) {
+                djDebugRoot.style.colorScheme = colorScheme;
+            }
+            if (document.querySelector(".theme-toggle")) {
+                documentElement.dataset.theme = colorScheme;
+            }
+        }
 
         // Adds the listener to the Theme Toggle Button
-        $$.on(djDebug, "click", "#djToggleThemeButton", () => {
-            const index = themeList.indexOf(userTheme);
-            userTheme = themeList[(index + 1) % themeList.length];
-            localStorage.setItem("djdt.user-theme", userTheme);
-            setTheme(userTheme);
+        $$.on(djDebug, "click", "#djToggleColorSchemeButton", (event) => {
+            event.preventDefault();
+            const nextColorScheme =
+                resolveColorScheme() === "dark" ? "light" : "dark";
+            applyColorScheme(nextColorScheme);
         });
     },
     hidePanels() {
