@@ -3,6 +3,9 @@ Change log
 
 Pending
 
+* Fixed the SQL panel's simplified query display dropping the select list
+  (and, for set operations, the rest of the query) for queries without a
+  ``FROM`` clause, such as ``SELECT 1``.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

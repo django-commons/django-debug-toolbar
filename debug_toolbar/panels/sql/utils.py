@@ -17,20 +17,39 @@ class ElideSelectListsFilter:
 
     def process(self, stream):
         allow_elision = True
+        stream = iter(stream)
         for token_type, value in stream:
             yield token_type, value
             if token_type in T.Keyword:
                 keyword = value.upper()
                 if allow_elision and keyword == "SELECT":
-                    yield from self.elide_until_from(stream)
+                    boundary = yield from self.elide_until_from(stream)
+                    if boundary is not None:
+                        yield boundary
+                        boundary_type, boundary_value = boundary
+                        allow_elision = (
+                            boundary_type in T.Punctuation
+                            and boundary_value == ";"
+                        ) or boundary_value.upper() in [
+                            "EXCEPT",
+                            "INTERSECT",
+                            "UNION",
+                        ]
+                        continue
                 allow_elision = keyword in ["EXCEPT", "INTERSECT", "UNION"]
+            elif token_type in T.Punctuation and value == ";":
+                allow_elision = True
 
     @staticmethod
     def elide_until_from(stream):
         has_dot = False
         saved_tokens = []
         for token_type, value in stream:
-            if token_type in T.Keyword and value.upper() == "FROM":
+            is_boundary = (
+                token_type in T.Keyword
+                and value.upper() in {"FROM", "EXCEPT", "INTERSECT", "UNION"}
+            ) or (token_type in T.Punctuation and value == ";")
+            if is_boundary:
                 # Do not elide a select lists that do not contain dots (used to separate
                 # table names from column names) in order to preserve
                 #    SELECT COUNT(*) AS `__count` FROM ...
@@ -42,13 +61,20 @@ class ElideSelectListsFilter:
                 else:
                     # U+2022: Unicode character 'BULLET'
                     yield T.Other, " \u2022\u2022\u2022 "
-                yield token_type, value
-                break
+                return token_type, value
             if not has_dot:
                 if token_type in T.Punctuation and value == ".":
                     has_dot = True
                 else:
                     saved_tokens.append((token_type, value))
+        else:
+            # The query has no FROM clause (e.g. "SELECT 1" or a set operation
+            # whose first branch has no FROM). Flush whatever was buffered
+            # instead of dropping the rest of the query.
+            if not has_dot:
+                yield from saved_tokens
+            else:
+                yield T.Other, " \u2022\u2022\u2022 "
 
 
 class BoldKeywordFilter:
