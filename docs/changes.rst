@@ -3,6 +3,9 @@ Change log
 
 Pending
 
+* Fixed a crash in the Headers panel when the WSGI environment contains
+  both string and non-string keys.
+
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.

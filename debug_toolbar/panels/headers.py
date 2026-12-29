@@ -36,7 +36,8 @@ class HeadersPanel(Panel):
     template = "debug_toolbar/panels/headers.html"
 
     def process_request(self, request):
-        wsgi_env = sorted(request.META.items())
+        # Some WSGI servers supply non-string keys (see #449 and #482).
+        wsgi_env = sorted((k, v) for k, v in request.META.items() if isinstance(k, str))
         self.request_headers = {
             unmangle(k): v for (k, v) in wsgi_env if is_http_header(k)
         }
