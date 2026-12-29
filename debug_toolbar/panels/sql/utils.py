@@ -28,8 +28,7 @@ class ElideSelectListsFilter:
                         yield boundary
                         boundary_type, boundary_value = boundary
                         allow_elision = (
-                            boundary_type in T.Punctuation
-                            and boundary_value == ";"
+                            boundary_type in T.Punctuation and boundary_value == ";"
                         ) or boundary_value.upper() in [
                             "EXCEPT",
                             "INTERSECT",
@@ -67,14 +66,13 @@ class ElideSelectListsFilter:
                     has_dot = True
                 else:
                     saved_tokens.append((token_type, value))
+        # The query has no FROM clause (e.g. "SELECT 1" or a set operation
+        # whose first branch has no FROM). Flush whatever was buffered
+        # instead of dropping the rest of the query.
+        if not has_dot:
+            yield from saved_tokens
         else:
-            # The query has no FROM clause (e.g. "SELECT 1" or a set operation
-            # whose first branch has no FROM). Flush whatever was buffered
-            # instead of dropping the rest of the query.
-            if not has_dot:
-                yield from saved_tokens
-            else:
-                yield T.Other, " \u2022\u2022\u2022 "
+            yield T.Other, " \u2022\u2022\u2022 "
 
 
 class BoldKeywordFilter:
