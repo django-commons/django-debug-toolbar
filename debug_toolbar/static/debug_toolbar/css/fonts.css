@@ -1,22 +1,22 @@
 /* @font-face must live in the regular DOM. Chrome ignores it inside a shadow DOM. */
 @font-face {
-    font-family: "djdt-Alef";
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src:
-        url("../fonts/Alef-Bold.woff2") format("woff2"),
-        url("../fonts/Alef-Bold.ttf") format("truetype");
+  font-family: "djdt-Alef";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    url("../fonts/Alef-Bold.woff2") format("woff2"),
+    url("../fonts/Alef-Bold.ttf") format("truetype");
 }
 
 @font-face {
-    font-family: "djdt-Geist";
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url("../fonts/Geist.woff2") format("woff2");
+  font-family: "djdt-Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/Geist.woff2") format("woff2");
 }
 
 #djDebugRoot {
-    padding: 0;
+  padding: 0;
 }

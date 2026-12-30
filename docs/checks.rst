@@ -24,3 +24,6 @@ Django Debug Toolbar setup and configuration:
 * **debug_toolbar.W008**: The deprecated ``OBSERVE_REQUEST_CALLBACK`` setting
   is present in ``DEBUG_TOOLBAR_CONFIG``.  Use the ``UPDATE_ON_FETCH`` and/or
   ``SHOW_TOOLBAR_CALLBACK`` settings instead.
+* **debug_toolbar.E002**: The ``EDITOR`` setting is neither a known editor nor
+  a URL template containing ``{file}`` that can be formatted with ``file`` and
+  ``line``.
