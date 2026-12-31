@@ -878,10 +878,9 @@ class DebugToolbarLiveTestCase(StaticLiveServerTestCase):
         # Click to show the template panel
         self.selenium.find_element(By.CLASS_NAME, TemplatesPanel.panel_id).click()
 
-        # This should be 2 templates rendered, including base.html See
-        # JinjaTemplateTestCase.test_django_jinja2_parent_template_instrumented
-        self.assertIn("Templates (1 rendered)", template_panel.text)
+        self.assertIn("Templates (2 rendered)", template_panel.text)
         self.assertIn("basic.jinja", template_panel.text)
+        self.assertIn("base.html", template_panel.text)
 
     @override_settings(
         DEBUG_TOOLBAR_CONFIG={
