@@ -20,6 +20,8 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
+  project code when its path only shared a prefix with ``BASE_DIR``.
 * Fixed the History panel raising ``RuntimeError: deque mutated during
   iteration`` when other requests finish while it's being rendered.
 
