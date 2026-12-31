@@ -26,7 +26,7 @@
 | debug\_toolbar/panels/history/forms.py              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/panels/history/panel.py              |       63 |        2 |        8 |        0 |     97% |     88-90 |
 | debug\_toolbar/panels/history/views.py              |       39 |        0 |       12 |        0 |    100% |           |
-| debug\_toolbar/panels/profiling.py                  |      118 |        9 |       26 |        2 |     92% |31, 34-35, 55, 65, 122-123, 130-131 |
+| debug\_toolbar/panels/profiling.py                  |      122 |        9 |       26 |        2 |     93% |31, 34-35, 64, 74, 131-132, 139-140 |
 | debug\_toolbar/panels/redirects.py                  |       33 |        0 |        4 |        0 |    100% |           |
 | debug\_toolbar/panels/request.py                    |       34 |        0 |        6 |        0 |    100% |           |
 | debug\_toolbar/panels/settings.py                   |       19 |        2 |        0 |        0 |     89% |     14-15 |
@@ -55,7 +55,7 @@
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/utils.py                             |      222 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
 | debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2776** |  **107** |  **684** |   **67** | **95%** |           |
+| **TOTAL**                                           | **2780** |  **107** |  **684** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
