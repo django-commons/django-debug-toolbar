@@ -20,6 +20,9 @@ Pending
   ``{file}`` and ``{line}``, for editors or remote setups that aren't built in.
   An ``EDITOR`` value that is neither a known editor nor a valid template is
   reported by the new ``debug_toolbar.E002`` system check.
+* Improved the performance of the Static files panel by listing the available
+  files when the panel is opened instead of during every request. The number of
+  found files isn't part of the panel's title anymore.
 
 9.0.0 (2026-11-23)
 ------------------

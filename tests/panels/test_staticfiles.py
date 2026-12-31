@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.staticfiles import finders, storage
@@ -24,7 +25,6 @@ class StaticFilesPanelTestCase(BaseTestCase):
             "django.contrib.staticfiles.finders.FileSystemFinder (2 files)", content
         )
         self.assertEqual(self.panel.get_stats()["num_used"], 0)
-        self.assertNotEqual(self.panel.num_found, 0)
         expected_apps = ["django.contrib.admin", "debug_toolbar"]
         if settings.USE_GIS:
             expected_apps = ["django.contrib.gis"] + expected_apps
@@ -32,6 +32,16 @@ class StaticFilesPanelTestCase(BaseTestCase):
         self.assertEqual(
             self.panel.get_staticfiles_dirs(), finders.FileSystemFinder().locations
         )
+
+    def test_files_are_only_listed_when_opened(self):
+        with patch.object(
+            finders.FileSystemFinder, "list", return_value=[]
+        ) as mock_list:
+            response = self.panel.process_request(self.request)
+            self.panel.generate_stats(self.request, response)
+            mock_list.assert_not_called()
+            self.assertTrue(self.panel.content)
+            mock_list.assert_called_once()
 
     async def test_store_staticfiles_with_async_context(self):
         async def get_response(request):
