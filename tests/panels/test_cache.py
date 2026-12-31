@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.core import cache
 
 from debug_toolbar.panels.cache import CachePanel
@@ -185,6 +187,17 @@ class CachePanelTestCase(BaseTestCase):
         self.assertValidHTML(content)
         # ensure traces aren't escaped
         self.assertIn('<span class="djdt-path">', content)
+
+    def test_stacktraces_are_only_rendered_when_opened(self):
+        with patch(
+            "debug_toolbar.panels.cache.render_stacktrace", return_value=""
+        ) as mock_render:
+            cache.cache.get("foo")
+            response = self.panel.process_request(self.request)
+            self.panel.generate_stats(self.request, response)
+            mock_render.assert_not_called()
+            self.assertTrue(self.panel.content)
+            mock_render.assert_called_once()
 
     def test_generate_server_timing(self):
         self.assertEqual(len(self.panel.calls), 0)
