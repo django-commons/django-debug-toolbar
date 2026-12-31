@@ -29,6 +29,38 @@ you see errors, try a hard browser refresh or clearing your cache. There
 should be an option on the network panel to disable caching, enable that
 at least temporarily to make sure you're using the latest static assets.
 
+Show the toolbar on demand
+--------------------------
+
+To enable the toolbar for just one browser during local development, use a
+cookie in a :ref:`custom callback <SHOW_TOOLBAR_CALLBACK>`. Call the default
+callback first to keep the checks for ``DEBUG`` and ``INTERNAL_IPS``.
+
+Define the callback in ``myproject/toolbar.py``.
+
+.. code-block:: python
+
+    from debug_toolbar.middleware import show_toolbar
+
+
+    def show_toolbar_on_demand(request):
+        if not show_toolbar(request):
+            return False
+        return request.COOKIES.get("show_toolbar") == "1"
+
+In your development settings, set ``SHOW_TOOLBAR_CALLBACK`` to its dotted path.
+
+.. code-block:: python
+
+    DEBUG_TOOLBAR_CONFIG = {
+        "SHOW_TOOLBAR_CALLBACK": "myproject.toolbar.show_toolbar_on_demand",
+    }
+
+In your browser's developer tools, set a cookie named ``show_toolbar`` with
+the value ``1`` on your local site and reload the page. Set its path to
+``/`` so the browser also sends it when the toolbar loads a panel. Delete
+the cookie and reload to turn the toolbar off.
+
 Working with htmx and Turbo
 ---------------------------
 
