@@ -625,7 +625,7 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
 
     def test_sql_actions_do_not_repeat_writes(self):
         """
-        Select and Explain run the recorded query again, but don't keep changes.
+        The actions run the recorded query again, but don't keep its changes.
         """
         user = User.objects.create(username="user", first_name="x")
         self.client.get("/execute_update_sql/")
@@ -639,7 +639,7 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
             )
         }
 
-        for action in ["sql_select", "sql_explain"]:
+        for action in ["sql_select", "sql_explain", "sql_profile"]:
             with self.subTest(action):
                 response = self.client.post(f"/__debug__/{action}/", data)
                 self.assertEqual(response.status_code, 200)
