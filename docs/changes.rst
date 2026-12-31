@@ -22,6 +22,8 @@ Pending
   reported by the new ``debug_toolbar.E002`` system check.
 * Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
   project code when its path only shared a prefix with ``BASE_DIR``.
+* Fixed the History panel raising ``RuntimeError: deque mutated during
+  iteration`` when other requests finish while it's being rendered.
 
 9.0.0 (2026-11-23)
 ------------------
