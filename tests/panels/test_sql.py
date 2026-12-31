@@ -913,6 +913,18 @@ class SQLPanelTestCase(BaseTestCase):
             self.assertEqual(self.panel._queries[3]["sql"].count("SELECT"), 4)
             self.assertEqual(self.panel._queries[3]["sql"].count("\u2022"), 6)
 
+    def test_simplification_without_from(self):
+        """
+        Queries without a FROM clause must not lose their select list (or
+        the rest of the query) when simplified.
+        """
+        self.assertIn("1", parse_sql("SELECT 1", simplify=True))
+        self.assertIn("a", parse_sql("SELECT a", simplify=True))
+        result = parse_sql("SELECT t.a UNION SELECT u.b FROM u", simplify=True)
+        self.assertIn("UNION", result)
+        self.assertIn("FROM", result)
+        self.assertEqual(result.count("\u2022"), 6)
+
     @override_settings(
         DEBUG=True,
     )
