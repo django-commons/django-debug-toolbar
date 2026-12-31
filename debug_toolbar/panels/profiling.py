@@ -48,7 +48,16 @@ class FunctionCall:
             file_name = os.path.normpath(file_name)
             base_dir = os.path.normpath(base_dir)
 
-            return file_name.startswith(base_dir) and not any(
+            # Compare path components rather than string prefixes, so that a
+            # sibling directory such as /work/app-old is not project code
+            # when BASE_DIR is /work/app.
+            try:
+                is_in_base_dir = os.path.commonpath([file_name, base_dir]) == base_dir
+            except ValueError:
+                # Paths on different drives, or one relative and one absolute.
+                is_in_base_dir = False
+
+            return is_in_base_dir and not any(
                 directory in file_name.split(os.path.sep)
                 for directory in ["site-packages", "dist-packages"]
             )
