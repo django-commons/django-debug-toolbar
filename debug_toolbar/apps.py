@@ -303,4 +303,28 @@ def check_settings(app_configs, **kwargs):
                 id="debug_toolbar.W008",
             )
         )
+    errors.extend(check_editor_setting(dt_settings.get_config()["EDITOR"]))
     return errors
+
+
+def check_editor_setting(editor: object) -> list[Error]:
+    from debug_toolbar.utils import EDITOR_URL_FORMATS
+
+    if not editor or (isinstance(editor, str) and editor in EDITOR_URL_FORMATS):
+        return []
+    error = Error(
+        f"The EDITOR setting {editor!r} is neither a known editor nor a valid "
+        "URL template.",
+        hint=(
+            f"Use one of {', '.join(EDITOR_URL_FORMATS)}, or a URL template "
+            "containing {file} and, optionally, {line}."
+        ),
+        id="debug_toolbar.E002",
+    )
+    if not isinstance(editor, str) or "{file}" not in editor:
+        return [error]
+    try:
+        editor.format(file="/path/to/file.py", line=1)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return [error]
+    return []
