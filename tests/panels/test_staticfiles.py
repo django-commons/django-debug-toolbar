@@ -1,4 +1,4 @@
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from django.conf import settings
 from django.contrib.staticfiles import finders, storage
@@ -88,6 +88,28 @@ class StaticFilesPanelTestCase(BaseTestCase):
         self.assertIn(
             'href="/static/additional_static/base2.css"', self.panel.content, 1
         )
+
+    def test_windows_path(self):
+        """A Windows path and the equivalent string are the same static file."""
+
+        def get_response(request):
+            return render(
+                request,
+                "staticfiles/path.html",
+                {
+                    "paths": [
+                        # Uses backslashes on every platform, not only on Windows.
+                        PureWindowsPath("additional_static/base.css"),
+                        "additional_static/base.css",
+                    ]
+                },
+            )
+
+        self._get_response = get_response
+        request = RequestFactory().get("/")
+        response = self.panel.process_request(request)
+        self.panel.generate_stats(self.request, response)
+        self.assertEqual(self.panel.get_stats()["num_used"], 1)
 
     def test_storage_state_preservation(self):
         """Ensure the URLMixin doesn't affect storage state"""
