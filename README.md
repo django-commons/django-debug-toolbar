@@ -33,7 +33,7 @@
 | debug\_toolbar/panels/signals.py                    |       46 |        3 |       14 |        3 |     90% |58, 76-77, 86-\>88 |
 | debug\_toolbar/panels/sql/\_\_init\_\_.py           |        2 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/panels/sql/forms.py                  |       81 |        8 |       16 |        4 |     86% |24-29, 39, 44-\>50, 51, 67-68 |
-| debug\_toolbar/panels/sql/panel.py                  |      176 |       10 |       50 |        4 |     93% |52, 80, 232-237, 278-279, 320-\>exit |
+| debug\_toolbar/panels/sql/panel.py                  |      181 |       10 |       54 |        4 |     93% |52, 80, 240-245, 286-287, 328-\>exit |
 | debug\_toolbar/panels/sql/tracking.py               |      140 |        4 |       40 |        2 |     97% |137-\>141, 151, 248-249, 286 |
 | debug\_toolbar/panels/sql/utils.py                  |       89 |        0 |       32 |        1 |     99% | 32-\>exit |
 | debug\_toolbar/panels/sql/views.py                  |       76 |        3 |       14 |        3 |     93% |46, 80, 116 |
@@ -55,7 +55,7 @@
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/utils.py                             |      222 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
 | debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2780** |  **107** |  **684** |   **67** | **95%** |           |
+| **TOTAL**                                           | **2785** |  **107** |  **688** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
