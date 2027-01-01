@@ -37,7 +37,7 @@
 | debug\_toolbar/panels/sql/tracking.py               |      140 |        4 |       40 |        2 |     97% |137-\>141, 151, 248-249, 286 |
 | debug\_toolbar/panels/sql/utils.py                  |       89 |        0 |       32 |        1 |     99% | 32-\>exit |
 | debug\_toolbar/panels/sql/views.py                  |       76 |        3 |       14 |        3 |     93% |46, 80, 116 |
-| debug\_toolbar/panels/staticfiles.py                |       83 |        2 |       22 |        1 |     97% |123-125, 146-\>145 |
+| debug\_toolbar/panels/staticfiles.py                |       82 |        2 |       22 |        1 |     97% |122-124, 145-\>144 |
 | debug\_toolbar/panels/tasks.py                      |       32 |        0 |        8 |        0 |    100% |           |
 | debug\_toolbar/panels/templates/\_\_init\_\_.py     |        2 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/panels/templates/jinja2.py           |       14 |        0 |        2 |        1 |     94% | 21-\>exit |
@@ -55,7 +55,7 @@
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/utils.py                             |      222 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
 | debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2785** |  **107** |  **688** |   **67** | **95%** |           |
+| **TOTAL**                                           | **2784** |  **107** |  **688** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
