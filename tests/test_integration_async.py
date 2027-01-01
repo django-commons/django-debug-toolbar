@@ -522,13 +522,16 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
         for expected in expected_partials:
             self.assertTrue(re.compile(expected).search(server_timing))
 
-    @override_settings(DEBUG_TOOLBAR_CONFIG={"RENDER_PANELS": True})
-    async def test_timer_panel(self):
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={"RENDER_PANELS": True},
+        DEBUG_TOOLBAR_PANELS=["tests.panels.test_custom.ScriptPanel"],
+    )
+    async def test_panel_scripts(self):
         response = await self.async_client.get("/regular/basic/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<script type="module" src="/static/debug_toolbar/js/timer.js" async>',
+            '<script type="module" src="/static/custom.js" async>',
         )
 
     async def test_auth_login_view_without_redirect(self):

@@ -760,13 +760,16 @@ class DebugToolbarIntegrationTestCase(IntegrationTestCase):
         for expected in expected_partials:
             self.assertTrue(re.compile(expected).search(server_timing))
 
-    @override_settings(DEBUG_TOOLBAR_CONFIG={"RENDER_PANELS": True})
-    def test_timer_panel(self):
+    @override_settings(
+        DEBUG_TOOLBAR_CONFIG={"RENDER_PANELS": True},
+        DEBUG_TOOLBAR_PANELS=["tests.panels.test_custom.ScriptPanel"],
+    )
+    def test_panel_scripts(self):
         response = self.client.get("/regular/basic/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<script type="module" src="/static/debug_toolbar/js/timer.js" async>',
+            '<script type="module" src="/static/custom.js" async>',
         )
 
     def test_auth_login_view_without_redirect(self):
@@ -902,9 +905,8 @@ class DebugToolbarLiveTestCase(StaticLiveServerTestCase):
         self.selenium.find_element(By.CLASS_NAME, HistoryPanel.panel_id).click()
 
         # Click to switch back to the jinja page view snapshot. Keep clicking
-        # until the request id changes, since the click can land before
-        # history.js has registered its handler and be silently dropped, or
-        # the button can go stale as the panel is replaced.
+        # until the request id changes, since the button
+        # can go stale as the panel is replaced.
         def switch_to_oldest_snapshot(selenium):
             buttons = selenium.find_element(By.ID, HistoryPanel.panel_id).find_elements(
                 By.CSS_SELECTOR, ".switchHistory"

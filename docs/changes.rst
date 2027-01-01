@@ -22,6 +22,13 @@ Pending
   reported by the new ``debug_toolbar.E002`` system check.
 * Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
   project code when its path only shared a prefix with ``BASE_DIR``.
+* Made the toolbar work under a strict Content Security Policy without setup.
+  The middleware adds the hashes of the toolbar's script and styles, and the
+  URLs of its fonts and views, to the response's ``Content-Security-Policy``
+  header.
+* Combined ``timer.js``, ``history.js`` and ``utils.js`` into ``toolbar.js``,
+  and ``print.css`` into ``toolbar.css``. Custom panels can still import the
+  helpers from ``utils.js``.
 
 9.0.0 (2026-11-23)
 ------------------

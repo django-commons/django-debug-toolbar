@@ -104,6 +104,9 @@ class CspRenderingTestCase(IntegrationTestCase):
                     root=html_root, path=".//link", namespaces=namespaces, nonce=nonce
                 )
                 self._fail_if_missing(
+                    root=html_root, path=".//style", namespaces=namespaces, nonce=nonce
+                )
+                self._fail_if_missing(
                     root=html_root, path=".//script", namespaces=namespaces, nonce=nonce
                 )
 
@@ -124,6 +127,9 @@ class CspRenderingTestCase(IntegrationTestCase):
                 namespaces = get_namespaces(element=html_root)
                 self._fail_if_found(
                     root=html_root, path=".//link", namespaces=namespaces
+                )
+                self._fail_if_found(
+                    root=html_root, path=".//style", namespaces=namespaces
                 )
                 self._fail_if_found(
                     root=html_root, path=".//script", namespaces=namespaces
@@ -147,6 +153,9 @@ class CspRenderingTestCase(IntegrationTestCase):
                 nonce = str(context["toolbar"].csp_nonce)
                 self._fail_if_missing(
                     root=html_root, path=".//link", namespaces=namespaces, nonce=nonce
+                )
+                self._fail_if_missing(
+                    root=html_root, path=".//style", namespaces=namespaces, nonce=nonce
                 )
                 self._fail_if_missing(
                     root=html_root, path=".//script", namespaces=namespaces, nonce=nonce

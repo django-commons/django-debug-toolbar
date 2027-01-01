@@ -24,6 +24,7 @@ from django.utils.translation import get_language, override as lang_override
 
 from debug_toolbar import APP_NAME, settings as dt_settings
 from debug_toolbar._stubs import GetResponse
+from debug_toolbar.csp import Assets
 from debug_toolbar.store import BaseStore, get_store
 
 from .panels import Panel
@@ -56,6 +57,8 @@ class DebugToolbar:
         self.stats = {}
         self.server_timing_stats = {}
         self.request_id = request_id
+        # Set by the middleware when the response has a Content Security Policy.
+        self.csp_assets: Assets | None = None
         self.init_store()
         self._created.send(request, toolbar=self)
 

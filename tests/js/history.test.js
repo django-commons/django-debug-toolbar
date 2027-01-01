@@ -1,5 +1,4 @@
 import {
-    afterAll,
     afterEach,
     beforeAll,
     beforeEach,
@@ -9,16 +8,19 @@ import {
     vi,
 } from "vitest";
 
-describe("history.js", () => {
+describe("history panel", () => {
     let djDebugRoot;
 
-    // history.js binds its handlers to #djDebug when it's imported, so the
+    // toolbar.js binds its handlers to #djDebug when it's imported, so the
     // toolbar markup is created once and the rows are reset between tests.
     beforeAll(async () => {
         djDebugRoot = document.createElement("div");
         djDebugRoot.id = "djDebugRoot";
         djDebugRoot.innerHTML = `
             <div id="djDebug" data-request-id="request-1">
+                <div id="djDebugToolbarHandle"></div>
+                <div id="djDebugToolbar"></div>
+                <div id="djDebugWindow"></div>
                 <div id="djdtStatus" role="status"></div>
                 <div id="HistoryPanel" class="djdt-panelContent">
                     <div class="djDebugPanelTitle">
@@ -33,7 +35,7 @@ describe("history.js", () => {
             </div>
         `;
         document.body.appendChild(djDebugRoot);
-        await import("../../debug_toolbar/static/debug_toolbar/js/history.js");
+        await import("../../debug_toolbar/static/debug_toolbar/js/toolbar.js");
     });
 
     beforeEach(() => {
@@ -56,10 +58,6 @@ describe("history.js", () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
-    });
-
-    afterAll(() => {
-        djDebugRoot.remove();
     });
 
     it("click refresh button", async () => {
