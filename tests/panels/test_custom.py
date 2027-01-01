@@ -10,6 +10,12 @@ class CustomPanel(Panel):
         return "Title with special chars &\"'<>"
 
 
+class ScriptPanel(CustomPanel):
+    is_async = True
+    content = "Content"
+    scripts = ["/static/custom.js"]
+
+
 @override_settings(
     DEBUG=True, DEBUG_TOOLBAR_PANELS=["tests.panels.test_custom.CustomPanel"]
 )

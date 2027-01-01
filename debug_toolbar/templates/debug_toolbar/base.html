@@ -1,15 +1,21 @@
-{% load i18n static %}
+{% load debug_toolbar i18n static %}
 <div id="djDebugRoot" {{ toolbar.config.ROOT_TAG_EXTRA_ATTRS|safe }}>
   {# Chrome ignores @font-face inside a shadow DOM. Keep the faces on the host. #}
+  {% if toolbar.csp_assets %}
+  <style{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %}>{{ toolbar.csp_assets.fonts_css|safe }}</style>
+  {% else %}
   <link{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} rel="stylesheet" href="{% static 'debug_toolbar/css/fonts.css' %}">
-  {% if toolbar.csp_import_map %}<script{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} type="importmap">{{ toolbar.csp_import_map|safe }}</script>{% endif %}
+  {% endif %}
   {% if use_shadow_dom %}<template shadowrootmode="open">{% endif %}
     {% block css %}
-    <link{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} rel="stylesheet" href="{% static 'debug_toolbar/css/print.css' %}" media="print">
+    {% if toolbar.csp_assets %}
+    <style{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %}>{{ toolbar.csp_assets.toolbar_css|safe }}</style>
+    {% else %}
     <link{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} rel="stylesheet" href="{% static 'debug_toolbar/css/toolbar.css' %}">
+    {% endif %}
     {% endblock css %}
     {% block js %}
-    <script{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} type="module" src="{% static 'debug_toolbar/js/toolbar.js' %}" async></script>
+    <script{% if toolbar.csp_nonce %} nonce="{{ toolbar.csp_nonce }}"{% endif %} type="module" src="{% static 'debug_toolbar/js/toolbar.js' %}"{% if toolbar.csp_assets %} integrity="{{ toolbar.csp_assets.script_integrity }}"{% endif %} async></script>
     {% endblock js %}
     <div id="djDebug" class="djdt-hidden"{% if use_shadow_dom %} hidden{% endif %} dir="ltr"
         {% if not toolbar.should_render_panels %}
@@ -24,7 +30,7 @@
         data-update-on-fetch="{{ toolbar.config.UPDATE_ON_FETCH }}">
       <div class="djdt-hidden" id="djDebugToolbarHandle">
         <div title="{% translate 'Show toolbar' %}" id="djShowToolBarButton">
-          <img src="{% static 'debug_toolbar/img/Green.svg' %}" alt="Django Debug Toolbar" width="10" height="10">
+          {% inline_svg "debug_toolbar/img/Green.svg" label="Django Debug Toolbar" %}
         </div>
       </div>
       <div class="djdt-hidden" id="djDebugToolbar">
@@ -42,7 +48,7 @@
             {% include "debug_toolbar/includes/panel_button.html" %}
           {% endfor %}
           <li class="djdt-logo">
-            <img src="{% static 'debug_toolbar/img/Coloured-Light.svg' %}" alt="Django Debug Toolbar">
+            {% inline_svg "debug_toolbar/img/Coloured-Light.svg" css_class="djdt-logo-image" label="Django Debug Toolbar" %}
           </li>
         </ul>
       </div>

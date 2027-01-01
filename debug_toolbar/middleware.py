@@ -199,10 +199,9 @@ class DebugToolbarMiddleware:
             panel.generate_stats(request, response)
             panel.generate_server_timing(request, response)
 
-        # Let the toolbar's scripts run under the page's Content Security
-        # Policy, without changes to the project's settings.
-        if csp.has_policy(response):
-            toolbar.csp_import_map = csp.import_map()
+        # Let the toolbar run under the page's Content Security Policy, without
+        # changes to the project's settings.
+        toolbar.csp_assets = csp.get_assets(response)
 
         # Always render the toolbar for the history panel, even if it is not
         # included in the response.
@@ -224,8 +223,8 @@ class DebugToolbarMiddleware:
         bits = re.split(pattern, content, flags=re.IGNORECASE)
         if len(bits) > 1:
             bits[-2] += rendered
-            if toolbar.csp_import_map:
-                csp.update_response(response)
+            if toolbar.csp_assets:
+                csp.update_response(request, response, toolbar.csp_assets)
             response.content = insert_before.join(bits)
             if "Content-Length" in response:
                 response["Content-Length"] = len(response.content)

@@ -91,7 +91,6 @@ stacktraces
 startup
 staticfiles
 stylesheet
-stylesheets
 subclassing
 theming
 timeline

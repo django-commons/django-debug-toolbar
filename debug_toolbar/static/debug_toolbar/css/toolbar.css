@@ -225,7 +225,7 @@
       opacity: 4;
       cursor: move;
     }
-    img {
+    svg {
       display: block;
       transform: rotate(90deg);
       width: 50px;
@@ -266,7 +266,7 @@
         text-align: center;
         padding: 15px 10px;
         width: 100%;
-        img {
+        .djdt-logo-image {
           width: 300px;
           max-width: 100%;
           height: auto;
@@ -321,7 +321,7 @@
       &.djdt-active {
         background: #333;
         &:before {
-          content: "▶";
+          content: "\25B6";
           font-family: var(--djdt-font-family-primary);
           position: absolute;
           left: 0;
@@ -1312,4 +1312,10 @@ To regenerate:
 
 #djToggleThemeButton > svg {
   margin-left: auto;
+}
+
+@media print {
+  #djDebug {
+    display: none !important;
+  }
 }

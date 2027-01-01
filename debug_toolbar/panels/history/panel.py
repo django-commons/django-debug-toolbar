@@ -4,7 +4,6 @@ import json
 from django.http import HttpResponse, QueryDict
 from django.http.request import HttpRequest, RawPostDataException
 from django.template.loader import render_to_string
-from django.templatetags.static import static
 from django.urls import URLPattern, path
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -123,9 +122,3 @@ class HistoryPanel(Panel):
                 "toolbar_history": toolbar_history,
             },
         )
-
-    @property
-    def scripts(self) -> list[str]:
-        scripts: list[str] = super().scripts
-        scripts.append(static("debug_toolbar/js/history.js"))
-        return scripts
