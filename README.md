@@ -54,8 +54,8 @@
 | debug\_toolbar/toolbar.py                           |      150 |        5 |       38 |        1 |     96% |119-127, 174-\>186, 226 |
 | debug\_toolbar/urls.py                              |        4 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/utils.py                             |      222 |        7 |       70 |        8 |     95% |30, 61, 121, 125-\>128, 144-\>143, 195-196, 200, 216 |
-| debug\_toolbar/views.py                             |       20 |        0 |        2 |        0 |    100% |           |
-| **TOTAL**                                           | **2784** |  **107** |  **688** |   **67** | **95%** |           |
+| debug\_toolbar/views.py                             |       24 |        0 |        4 |        0 |    100% |           |
+| **TOTAL**                                           | **2788** |  **107** |  **690** |   **67** | **95%** |           |
 
 
 ## Setup coverage badge
