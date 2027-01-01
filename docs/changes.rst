@@ -23,6 +23,8 @@ Pending
 * Added the hashes of the toolbar's scripts to the response's
   ``Content-Security-Policy`` header, so the toolbar runs under a strict
   policy without setup, and documented what the policy still needs.
+* Fixed ``FunctionCall.is_project_func()`` treating a sibling directory as
+  project code when its path only shared a prefix with ``BASE_DIR``.
 
 9.0.0 (2026-11-23)
 ------------------
