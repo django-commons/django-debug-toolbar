@@ -24,7 +24,7 @@
 | debug\_toolbar/panels/headers.py                    |       23 |        0 |        2 |        0 |    100% |           |
 | debug\_toolbar/panels/history/\_\_init\_\_.py       |        2 |        0 |        0 |        0 |    100% |           |
 | debug\_toolbar/panels/history/forms.py              |        4 |        0 |        0 |        0 |    100% |           |
-| debug\_toolbar/panels/history/panel.py              |       63 |        2 |        8 |        0 |     97% |     88-90 |
+| debug\_toolbar/panels/history/panel.py              |       63 |        2 |        8 |        0 |     97% |     84-86 |
 | debug\_toolbar/panels/history/views.py              |       39 |        0 |       12 |        0 |    100% |           |
 | debug\_toolbar/panels/profiling.py                  |      122 |        9 |       26 |        2 |     93% |31, 34-35, 64, 74, 131-132, 139-140 |
 | debug\_toolbar/panels/redirects.py                  |       33 |        0 |        4 |        0 |    100% |           |
