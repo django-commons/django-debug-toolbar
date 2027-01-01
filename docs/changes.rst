@@ -5,6 +5,8 @@ Pending
 
 * Fixed the History panel showing no data for JSON requests with a
   ``charset`` parameter in the ``Content-Type`` header.
+* Fixed the Cache panel raising an exception on ``cache.get()`` when
+  comparing array values with the default.
 * Automated Biome configuration updates when the pre-commit hook is upgraded.
 * Documented project priorities, GitHub Discussions, contributor meetings,
   and how to suggest community resources.
