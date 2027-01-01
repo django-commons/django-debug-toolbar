@@ -51,7 +51,11 @@ describe("timer panel", () => {
 
     it("ignores a panel whose data has expired", () => {
         const errors = [];
-        const onError = (event) => errors.push(event.message);
+
+        function onError(event) {
+            return errors.push(event.message);
+        }
+
         globalThis.addEventListener("error", onError);
         panel.innerHTML = "<p>Data for this panel isn't available anymore.</p>";
         render();
