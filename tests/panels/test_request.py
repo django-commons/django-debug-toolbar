@@ -1,5 +1,6 @@
 from django.http import QueryDict
 from django.test import RequestFactory
+from django.urls import resolve
 
 from debug_toolbar.panels.request import RequestPanel
 
@@ -109,6 +110,22 @@ class RequestPanelTestCase(BaseTestCase):
         self.panel.generate_stats(request, response)
         panel_stats = self.panel.get_stats()
         self.assertEqual(panel_stats["view_urlname"], "admin:login")
+
+    def test_resolved_view_after_urlconf_changes(self):
+        request = rf.get("/admin/login/")
+        request.resolver_match = resolve(request.path_info)
+        response = self.panel.process_request(request)
+        with self.settings(ROOT_URLCONF="tests.urls_invalid"):
+            self.panel.generate_stats(request, response)
+        self.assertEqual(self.panel.get_stats()["view_urlname"], "admin:login")
+
+    def test_request_urlconf_without_resolver_match(self):
+        request = rf.get("/admin/login/")
+        request.urlconf = "tests.urls"
+        response = self.panel.process_request(request)
+        with self.settings(ROOT_URLCONF="tests.urls_invalid"):
+            self.panel.generate_stats(request, response)
+        self.assertEqual(self.panel.get_stats()["view_urlname"], "admin:login")
 
     def test_session_list_sorted_or_not(self):
         """
