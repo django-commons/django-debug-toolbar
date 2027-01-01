@@ -3,6 +3,8 @@ Change log
 
 Pending
 
+* Fixed the Request panel showing the wrong view when URL resolution
+  changes during a request.
 * Fixed the History panel showing no data for JSON requests with a
   ``charset`` parameter in the ``Content-Type`` header.
 * Updated the SQL panel to no longer count queries as duplicates when their
