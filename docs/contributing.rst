@@ -158,17 +158,24 @@ the libraries required for working on the Debug Toolbar::
 
 .. _virtualenv: https://virtualenv.pypa.io/
 
-You can run now run the example application::
+The project uses `just <https://just.systems/man/en/>`_ for common development
+tasks. Follow the `installation instructions
+<https://just.systems/man/en/installation.html>`_ to install version 1.27 or
+later. On Windows, make sure ``sh`` is on your ``PATH`` (for example, use
+Git Bash). Run ``just`` from the repository root to list the available recipes.
+
+You can run the example application::
 
     $ DJANGO_SETTINGS_MODULE=example.settings python -m django migrate
     $ DJANGO_SETTINGS_MODULE=example.settings python -m django runserver
 
-For convenience, there's an alias for the second command::
+To run the migrations, create a local superuser, and start the server in one
+step, use::
 
-    $ make example
+    $ just example
 
-The default password is ``p``, it can be overridden by setting the environment
-variable ``DJANGO_SUPERUSER_PASSWORD``.
+The recipe gives the local superuser the password ``p`` when it creates the
+account.
 
 Look at ``example/settings.py`` for running the example with another database
 than SQLite.
@@ -186,11 +193,11 @@ Once you've set up a development environment as explained above, you can run
 the test suite for the versions of Django and Python installed in that
 environment using the SQLite database::
 
-    $ make test
+    $ just test
 
 You can enable coverage measurement during tests::
 
-    $ make coverage
+    $ just coverage
 
 You can also run the test suite on all supported versions of Django and
 Python::
@@ -202,12 +209,12 @@ This is strongly recommended before committing changes to Python code.
 The test suite includes frontend tests written with Selenium. Since they're
 annoyingly slow, they're disabled by default. You can run them as follows::
 
-    $ make test_selenium
+    $ just test_selenium
 
 or by setting the ``DJANGO_SELENIUM_TESTS`` environment variable::
 
-    $ DJANGO_SELENIUM_TESTS=true make test
-    $ DJANGO_SELENIUM_TESTS=true make coverage
+    $ DJANGO_SELENIUM_TESTS=true just test
+    $ DJANGO_SELENIUM_TESTS=true just coverage
     $ DJANGO_SELENIUM_TESTS=true tox
 
 Note that by default, ``tox`` enables the Selenium tests for a single test
@@ -318,9 +325,9 @@ Help translate the Debug Toolbar in your language!
 Making a release
 ----------------
 
-Prior to a release, the English ``.po`` file must be updated with ``make
+Prior to a release, the English ``.po`` file must be updated with ``just
 translatable_strings`` and pushed to Transifex. Once translators have done
-their job, ``.po`` files must be downloaded with ``make update_translations``.
+their job, ``.po`` files must be downloaded with ``just update_translations``.
 
 You will need to
 `install the Transifex CLI <https://developers.transifex.com/docs/cli>`_.
@@ -342,7 +349,7 @@ The release itself requires the following steps:
 
    .. code-block:: console
 
-       $ make example/django-debug-toolbar.png
+       $ just screenshot
 
    Commit.
 
