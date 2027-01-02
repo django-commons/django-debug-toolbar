@@ -4,6 +4,8 @@ import time
 from asgiref.sync import sync_to_async
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.db.models import Value
+from django.db.models.functions import Concat
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.template.response import TemplateResponse
@@ -15,6 +17,11 @@ from tests.models import Binary, PostgresJSON
 
 def execute_sql(request):
     list(User.objects.all())
+    return render(request, "base.html")
+
+
+def execute_update_sql(request):
+    User.objects.update(first_name=Concat("first_name", Value("x")))
     return render(request, "base.html")
 
 
