@@ -1,8 +1,9 @@
 import argparse
 import importlib
 import os
-import signal
 import subprocess
+import sys
+from contextlib import contextmanager
 from time import sleep
 
 from selenium.common import NoSuchElementException
@@ -35,11 +36,25 @@ def create_webdriver(browser, headless):
     return mod.WebDriver(options=create_webdriver_options(browser, headless))
 
 
+@contextmanager
 def example_server():
-    proc = subprocess.Popen(["make", "example"])
-    # `make example` runs a few things before runserver.
-    sleep(2)
-    return proc
+    subprocess.run(["just", "_prepare_example"], check=True)
+    proc = subprocess.Popen(
+        [sys.executable, "example/manage.py", "runserver", "--noreload"]
+    )
+    try:
+        sleep(2)
+        if proc.poll() is not None:
+            raise RuntimeError("The example server failed to start.")
+        yield proc
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
 
 
 def set_viewport_size(selenium, width, height):
@@ -79,28 +94,24 @@ def find_including_toolbar(selenium, by, value):
 
 def main():
     args = parse_args()
-    with example_server() as p:
-        try:
-            with create_webdriver(args.browser, args.headless) as selenium:
-                set_viewport_size(selenium, args.width, args.height)
+    with example_server(), create_webdriver(args.browser, args.headless) as selenium:
+        set_viewport_size(selenium, args.width, args.height)
 
-                selenium.get("http://localhost:8000/admin/login/")
-                submit_form(selenium, {"username": os.environ["USER"], "password": "p"})
+        selenium.get("http://localhost:8000/admin/login/")
+        submit_form(selenium, {"username": os.environ["USER"], "password": "p"})
 
-                selenium.get("http://localhost:8000/admin/auth/user/")
-                # Check if SQL Panel is already visible:
-                sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
-                if not sql_panel:
-                    # Open the admin sidebar.
-                    el = find_including_toolbar(selenium, By.ID, "djDebugToolbarHandle")
-                    el.click()
-                    sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
-                # Open the SQL panel.
-                sql_panel.click()
+        selenium.get("http://localhost:8000/admin/auth/user/")
+        # Check if SQL Panel is already visible:
+        sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
+        if not sql_panel:
+            # Open the admin sidebar.
+            el = find_including_toolbar(selenium, By.ID, "djDebugToolbarHandle")
+            el.click()
+            sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
+        # Open the SQL panel.
+        sql_panel.click()
 
-                selenium.save_screenshot(args.outfile)
-        finally:
-            p.send_signal(signal.SIGTERM)
+        selenium.save_screenshot(args.outfile)
 
 
 if __name__ == "__main__":

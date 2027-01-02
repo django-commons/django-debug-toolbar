@@ -29,6 +29,8 @@ Pending
   project code when its path only shared a prefix with ``BASE_DIR``.
 * Fixed the ``render_panel`` view raising an exception when the requested
   panel isn't in the stored toolbar.
+* Replaced the project root Makefile with ``just`` recipes for contributors.
+  Run ``just`` to see the available commands.
 
 9.0.0 (2026-11-23)
 ------------------
