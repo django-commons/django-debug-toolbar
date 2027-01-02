@@ -94,25 +94,24 @@ def find_including_toolbar(selenium, by, value):
 
 def main():
     args = parse_args()
-    with example_server():
-        with create_webdriver(args.browser, args.headless) as selenium:
-            set_viewport_size(selenium, args.width, args.height)
+    with example_server(), create_webdriver(args.browser, args.headless) as selenium:
+        set_viewport_size(selenium, args.width, args.height)
 
-            selenium.get("http://localhost:8000/admin/login/")
-            submit_form(selenium, {"username": os.environ["USER"], "password": "p"})
+        selenium.get("http://localhost:8000/admin/login/")
+        submit_form(selenium, {"username": os.environ["USER"], "password": "p"})
 
-            selenium.get("http://localhost:8000/admin/auth/user/")
-            # Check if SQL Panel is already visible:
+        selenium.get("http://localhost:8000/admin/auth/user/")
+        # Check if SQL Panel is already visible:
+        sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
+        if not sql_panel:
+            # Open the admin sidebar.
+            el = find_including_toolbar(selenium, By.ID, "djDebugToolbarHandle")
+            el.click()
             sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
-            if not sql_panel:
-                # Open the admin sidebar.
-                el = find_including_toolbar(selenium, By.ID, "djDebugToolbarHandle")
-                el.click()
-                sql_panel = find_including_toolbar(selenium, By.ID, "djdt-SQLPanel")
-            # Open the SQL panel.
-            sql_panel.click()
+        # Open the SQL panel.
+        sql_panel.click()
 
-            selenium.save_screenshot(args.outfile)
+        selenium.save_screenshot(args.outfile)
 
 
 if __name__ == "__main__":
